@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = '1.0.3'
+VERSION = '1.0.4'
 SCHEMAS = ROOT / 'scripts/output_schemas.json'
 SCHEMAS = json.loads(SCHEMAS.read_text()) if SCHEMAS.exists() else {}
 
@@ -177,7 +177,7 @@ def build():
     return {'name': 'sentinelone-v2', 'label': 'SentinelOne v2', 'version': VERSION, 'publisher': 'Community', 'cs_approved': False, 'cs_compatible': True,
             'description': 'Investigates and responds to SentinelOne threats: fetches threats in any number, records verdicts, isolates and scans computers, blocks hashes, and searches events. '
                            'Tested against a mock of the SentinelOne API, not yet against a live console.',
-            'category': 'Endpoint Security', 'icon_small_name': 'sentinelone-v2_small.png', 'icon_large_name': 'sentinelone-v2_large.png', 'help_online': '',
+            'category': 'Endpoint Security', 'icon_small_name': 'sentinelone-v2_small.png', 'icon_large_name': 'sentinelone-v2_large.png', 'help_online': 'https://github.com/ftnt-dspille/connector-sentinelone-v2',
             'ingestion_supported': True, 'ingestion_modes': ['scheduled'], 'tags': ['EDR', 'Endpoint'], 'configuration': {'fields': CONFIG}, 'operations': operations}
 
 

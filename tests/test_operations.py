@@ -61,7 +61,7 @@ def test_actions_and_definitions_match():
 
 
 def test_sources_are_latin1_ascii_and_dash_free():
-    for file in ROOT.glob('sentinelone-v2/*.py'):
+    for file in ROOT.glob('sentinelone-v2/**/*.py'):
         assert file.read_text().isascii()
         ast.parse(file.read_text())
 
@@ -293,3 +293,8 @@ def test_health_needs_a_token_that_can_read_threats(console):
 
 def test_release_notes_are_for_this_version():
     assert re.search(r'^#+ .*%s' % re.escape(INFO['version']), (ROOT / 'sentinelone-v2/release_notes.md').read_text(), re.M)
+
+
+def test_every_action_has_an_output_model():
+    pytest.importorskip('pydantic')
+    assert set(importlib.import_module('sentinelone-v2.typed').OPERATION_MODELS) == set(OPS)

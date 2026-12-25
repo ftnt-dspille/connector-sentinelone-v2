@@ -1,6 +1,6 @@
 # Written by scripts/sample_playbooks.py. Change that file, not this one.
 
-collection: Sample - SentinelOne v2 - 1.0.3
+collection: Sample - SentinelOne v2 - 1.0.4
 description: Sample playbooks of the SentinelOne v2 connector.
 visible: true
 playbooks:

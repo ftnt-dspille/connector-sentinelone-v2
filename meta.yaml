@@ -10,7 +10,7 @@ use_cases:
 - ingestion
 tags: []
 author: ftnt-dspille
-version: 1.0.3
+version: 1.0.4
 min_version: null
 license: MIT
 published: '2026-12-25'

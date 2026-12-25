@@ -13,6 +13,8 @@ URL = os.environ.get('MOCKPACK_S1_URL')
 pytestmark = pytest.mark.skipif(not URL, reason='MOCKPACK_S1_URL is not set')
 THREAT, AGENT, HASH = 's1-ce7f8fbeebef', '1900000000000417', 'e67ff9c4f2031687da7a67283666f2a6bb7b9776'
 SEEN = {}
+pytest.importorskip('pydantic')
+MODELS = importlib.import_module('sentinelone-v2.typed').OPERATION_MODELS
 
 
 def shape(value):
@@ -28,11 +30,15 @@ def run():
     assert connector.check_health(config)
 
     def call(operation, **params):
-        SEEN[operation] = result = connector.execute(config, operation, params)
+        result = connector.execute(config, operation, params)
+        MODELS[operation].model_validate(result)
+        kept = SEEN.get(operation)
+        if not kept or isinstance(kept, dict) and not kept.get('data', True):                  # an empty list says nothing about its records
+            SEEN[operation] = result
         return result
     yield call
     if os.environ.get('WRITE_SCHEMAS'):
-        (ROOT / 'scripts/output_schemas.json').write_text(json.dumps({k: shape(v) for k, v in sorted(SEEN.items()) if k != 'custom_endpoint'}, indent=1) + '\n')
+        (ROOT / 'scripts/output_schemas.json').write_text(json.dumps({k: shape(v) for k, v in sorted(SEEN.items()) if k not in ('custom_endpoint', 'export_applications_risk')}, indent=1) + '\n')
 
 
 def test_investigate(run):
@@ -97,3 +103,5 @@ def test_ingestion_pull(run):
 
 def test_any_other_call(run):
     assert run('custom_endpoint', method='GET', endpoint='/web/api/v2.1/agents/count')['data']['total'] >= 1
+    assert run('get_alerts')['data'] == []
+    assert 'attachment' in run('export_applications_risk', severities=['Critical'])
