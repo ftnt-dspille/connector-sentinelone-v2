@@ -8,7 +8,6 @@ use_cases:
 - containment
 - triage
 - ingestion
-- vulnerability
 tags: []
 author: ftnt-dspille
 version: 1.0.3
