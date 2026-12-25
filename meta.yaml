@@ -1,0 +1,19 @@
+title: SentinelOne v2
+summary: Investigates and responds to SentinelOne threats, and searches events, for the SentinelOne API v2.1.
+description: Fetches SentinelOne threats in any number, records analyst verdicts, isolates, scans and reconnects computers,
+  blocks hashes, reports vulnerable applications and searches events with the query API that replaces Deep Visibility.
+  Installs beside the shipped SentinelOne connector 3.5.3. Tested against a mock of the API, not yet against a live
+  SentinelOne console.
+use_cases:
+- containment
+- triage
+- ingestion
+- vulnerability
+tags: []
+author: ftnt-dspille
+version: 1.0.3
+min_version: null
+license: MIT
+published: '2026-12-25'
+author_id: 99558074
+source: https://github.com/ftnt-dspille/connector-sentinelone-v2

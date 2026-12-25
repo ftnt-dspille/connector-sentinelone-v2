@@ -1,0 +1,620 @@
+# Written by scripts/sample_playbooks.py. Change that file, not this one.
+
+collection: Sample - SentinelOne v2 - 1.0.3
+description: Sample playbooks of the SentinelOne v2 connector.
+visible: true
+playbooks:
+- name: 'Investigate: Explain a Threat'
+  description: Reads a threat, what it did, what happened to it since, whether its file is known, and which other computers have the file. Writes the result as a note on the threat.
+  tag: '#SentinelOne v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Investigate: Explain a Threat'
+    requires_record: false
+    next: Get Threat
+    inputVariables:
+    - name: threat_id
+      label: SentinelOne threat ID
+      formType: text
+  - &id001
+    name: Get Threat
+    type: connector
+    connector: sentinelone-v2
+    operation: list_all_threats
+    params:
+      additional_fields:
+        ids: '{{ vars.input.params.threat_id | string | trim }}'
+      limit: 1
+    next: Threat Found
+  - name: Threat Found
+    type: decision
+    conditions:
+    - display: threat exists
+      when: '{{ vars.steps.Get_Threat.data.data | length > 0 }}'
+      next: Get Events
+    default: No Such Threat
+  - name: Get Events
+    type: connector
+    connector: sentinelone-v2
+    operation: get_threat_events
+    params:
+      threat_id: '{{ vars.input.params.threat_id | string | trim }}'
+      fetch_all: 'true'
+      max_records: 1000
+    next: Get Timeline
+  - name: Get Timeline
+    type: connector
+    connector: sentinelone-v2
+    operation: get_threat_timeline
+    params:
+      id: '{{ vars.input.params.threat_id | string | trim }}'
+      sortOrder: Ascending
+      limit: 100
+    next: Check File
+  - name: Check File
+    type: connector
+    connector: sentinelone-v2
+    operation: get_hash_details
+    params:
+      hash_id: '{{ vars.steps.Get_Threat.data.data[0].threatInfo.sha1 }}'
+    ignore_errors: true
+    next: Find Same File
+  - name: Find Same File
+    type: connector
+    connector: sentinelone-v2
+    operation: list_all_threats
+    params:
+      contentHashes: '{{ vars.steps.Get_Threat.data.data[0].threatInfo.sha1 }}'
+      fetch_all: 'true'
+      max_records: 1000
+    next: Get Notes
+  - name: Get Notes
+    type: connector
+    connector: sentinelone-v2
+    operation: get_threat_notes
+    params:
+      id: '{{ vars.input.params.threat_id | string | trim }}'
+      limit: 100
+    next: Explained
+  - name: Explained
+    type: set_variable
+    vars:
+      summary: '{{ vars.steps.Get_Threat.data.data[0].threatInfo.threatName }} on {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}: {{ vars.steps.Get_Events.data.data | length }} events and {{ vars.steps.Get_Timeline.data.data | length }} timeline entries. SentinelOne rates the file {{ vars.steps.Check_File.data.verdict | default(''unknown'', true) }} and has {{ vars.steps.Find_Same_File.data.data | length }} threats with it. Mitigation: {{ vars.steps.Get_Threat.data.data[0].threatInfo.mitigationStatus }}. The threat had {{ vars.steps.Get_Notes.data.data | length }} notes.'
+    next: Write Note
+  - name: Write Note
+    type: connector
+    connector: sentinelone-v2
+    operation: add_note_to_a_threat
+    params:
+      threatID: '{{ vars.input.params.threat_id | string | trim }}'
+      note: '{{ vars.summary }}'
+  - name: No Such Threat
+    type: set_variable
+    vars:
+      summary: SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed.
+- name: 'Contain: Isolate a Computer'
+  description: 'After a person agrees: isolates the computer of a threat, quarantines the file, starts a full scan and marks the threat as in progress. Then reads the computer and the threat again.'
+  tag: '#SentinelOne v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Contain: Isolate a Computer'
+    requires_record: false
+    next: Get Threat
+    inputVariables:
+    - name: threat_id
+      label: SentinelOne threat ID
+      formType: text
+  - *id001
+  - name: Threat Found
+    type: decision
+    conditions:
+    - display: threat exists
+      when: '{{ vars.steps.Get_Threat.data.data | length > 0 }}'
+      next: Agree
+    default: No Such Threat
+  - name: Agree
+    type: manual_input
+    title: Isolate {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}?
+    description: The computer loses its network, except to SentinelOne. {{ vars.steps.Get_Threat.data.data[0].threatInfo.threatName }} is quarantined on it.
+    options:
+    - display: Isolate the computer
+      primary: true
+      next: Isolate
+    - display: Stop, change nothing
+      next: Stopped
+  - name: Isolate
+    type: connector
+    connector: sentinelone-v2
+    operation: agent_action
+    params:
+      action: Isolate Agent Network
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+    next: Quarantine
+  - name: Quarantine
+    type: connector
+    connector: sentinelone-v2
+    operation: mitigate_threats
+    params:
+      ids: '{{ vars.input.params.threat_id | string | trim }}'
+      action: Quarantine
+    next: Scan
+  - name: Scan
+    type: connector
+    connector: sentinelone-v2
+    operation: initiate_agent_scan
+    params:
+      target: Agent IDs
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+    next: Mark In Progress
+  - name: Mark In Progress
+    type: connector
+    connector: sentinelone-v2
+    operation: change_incident_status
+    params:
+      threatID: '{{ vars.input.params.threat_id | string | trim }}'
+      incidentStatus: In Progress
+    next: Read Computer
+  - name: Read Computer
+    type: connector
+    connector: sentinelone-v2
+    operation: get_agents
+    params:
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+    next: Read Threat
+  - name: Read Threat
+    type: connector
+    connector: sentinelone-v2
+    operation: get_threat_details
+    params:
+      ids: '{{ vars.input.params.threat_id | string | trim }}'
+    next: Contained
+  - name: Contained
+    type: set_variable
+    vars:
+      summary: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }} is now {{ vars.steps.Read_Computer.data.data[0].networkStatus }}. The threat is {{ vars.steps.Read_Threat.data[0].threatInfo.mitigationStatus }} and {{ vars.steps.Read_Threat.data[0].threatInfo.incidentStatus }}. A full scan was started.'
+  - name: Stopped
+    type: set_variable
+    vars:
+      summary: A person chose not to isolate {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}. Nothing was changed.
+  - name: No Such Threat
+    type: set_variable
+    vars:
+      summary: SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed.
+- name: 'Release: Reconnect and Close'
+  description: 'After a person agrees: stops a scan that still runs, reconnects the computer, records the verdict and resolves the threat. Verdict is True Positive, False Positive, Suspicious or Undefined.'
+  tag: '#SentinelOne v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Release: Reconnect and Close'
+    requires_record: false
+    next: Get Threat
+    inputVariables:
+    - name: threat_id
+      label: SentinelOne threat ID
+      formType: text
+    - name: verdict
+      label: Verdict (for example True Positive)
+      formType: text
+  - *id001
+  - name: Threat Found
+    type: decision
+    conditions:
+    - display: threat exists
+      when: '{{ vars.steps.Get_Threat.data.data | length > 0 }}'
+      next: Agree
+    default: No Such Threat
+  - name: Agree
+    type: manual_input
+    title: Reconnect {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}?
+    description: The computer gets its network back, and the threat is closed as {{ vars.input.params.verdict | string | trim }}.
+    options:
+    - display: Reconnect and close
+      primary: true
+      next: Set Verdict
+    - display: Stop, change nothing
+      next: Stopped
+  - name: Set Verdict
+    type: connector
+    connector: sentinelone-v2
+    operation: set_analyst_verdict
+    params:
+      ids: '{{ vars.input.params.threat_id | string | trim }}'
+      analystVerdict: '{{ vars.input.params.verdict | string | trim }}'
+    next: Stop Scan
+  - name: Stop Scan
+    type: connector
+    connector: sentinelone-v2
+    operation: abort_agent_scan
+    params:
+      target: Agent IDs
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+    ignore_errors: true
+    next: Reconnect
+  - name: Reconnect
+    type: connector
+    connector: sentinelone-v2
+    operation: reconnect_agent
+    params:
+      target: Agent IDs
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+    next: Resolve
+  - name: Resolve
+    type: connector
+    connector: sentinelone-v2
+    operation: change_incident_status
+    params:
+      threatID: '{{ vars.input.params.threat_id | string | trim }}'
+      incidentStatus: Resolved
+    next: Read Computer
+  - name: Read Computer
+    type: connector
+    connector: sentinelone-v2
+    operation: get_agents
+    params:
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+    next: Read Threat
+  - name: Read Threat
+    type: connector
+    connector: sentinelone-v2
+    operation: get_threat_details
+    params:
+      ids: '{{ vars.input.params.threat_id | string | trim }}'
+    next: Released
+  - name: Released
+    type: set_variable
+    vars:
+      summary: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }} is now {{ vars.steps.Read_Computer.data.data[0].networkStatus }}. The threat is {{ vars.steps.Read_Threat.data[0].threatInfo.incidentStatus }} with the verdict {{ vars.steps.Read_Threat.data[0].threatInfo.analystVerdict }}.'
+  - name: Stopped
+    type: set_variable
+    vars:
+      summary: A person chose not to reconnect {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}. Nothing was changed.
+  - name: No Such Threat
+    type: set_variable
+    vars:
+      summary: SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed.
+- name: 'Hunt and Block: One File Everywhere'
+  description: Searches the events of the last 14 days for a SHA1 hash, lists the computers that had it, and after a person agrees puts it on the blocklist of the whole tenant. A hash that is already blocked is left as it is.
+  tag: '#SentinelOne v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Hunt and Block: One File Everywhere'
+    requires_record: false
+    next: Search Events
+    inputVariables:
+    - name: sha1
+      label: SHA1 hash of the file
+      formType: text
+    - name: reason
+      label: Why it is blocked
+      formType: text
+  - name: Search Events
+    type: connector
+    connector: sentinelone-v2
+    operation: run_query
+    params:
+      query_type: PowerQuery
+      query: tgt.file.sha1='{{ vars.input.params.sha1 | string | trim }}' | group hits=count() by endpoint.name
+      hours: 336
+      tenant: true
+      max_wait: 120
+    next: Read Blocklist
+  - name: Read Blocklist
+    type: connector
+    connector: sentinelone-v2
+    operation: get_blocklist
+    params:
+      value: '{{ vars.input.params.sha1 | string | trim }}'
+      limit: 10
+    next: Already Blocked
+  - name: Already Blocked
+    type: decision
+    conditions:
+    - display: already blocked
+      when: '{{ vars.steps.Read_Blocklist.data.data | length > 0 }}'
+      next: Was Blocked
+    default: Agree
+  - name: Agree
+    type: manual_input
+    title: Block this file for the whole tenant?
+    description: 'It was seen on {{ vars.steps.Search_Events.data.count }} computers: {% for row in vars.steps.Search_Events.data.data %}{{ row[''endpoint.name''] }} {% endfor %}'
+    options:
+    - display: Block it
+      primary: true
+      next: Block
+    - display: Stop, change nothing
+      next: Stopped
+  - name: Block
+    type: connector
+    connector: sentinelone-v2
+    operation: create_blacklist_item
+    params:
+      osType: Windows
+      hashValue: '{{ vars.input.params.sha1 | string | trim }}'
+      tenant: true
+      description: '{{ vars.input.params.reason | string | trim }}'
+    next: Read Again
+  - name: Read Again
+    type: connector
+    connector: sentinelone-v2
+    operation: get_blocklist
+    params:
+      value: '{{ vars.input.params.sha1 | string | trim }}'
+      limit: 10
+    next: Blocked
+  - name: Blocked
+    type: set_variable
+    vars:
+      summary: The file is blocked for the whole tenant ({{ vars.steps.Read_Again.data.data | length }} blocklist item read back). It was seen on {{ vars.steps.Search_Events.data.count }} computers in 14 days.
+  - name: Was Blocked
+    type: set_variable
+    vars:
+      summary: The file is already on the blocklist. It was seen on {{ vars.steps.Search_Events.data.count }} computers in 14 days. Nothing was changed.
+  - name: Stopped
+    type: set_variable
+    vars:
+      summary: A person chose not to block the file. It was seen on {{ vars.steps.Search_Events.data.count }} computers in 14 days. Nothing was changed.
+- name: 'Evidence: Collect from a Computer'
+  description: Tells the person at the computer, lists the installed applications, and asks the agent to upload its logs and the threat file to the SentinelOne console. The file is encrypted with the password you enter. FortiSOAR keeps that password readable in the run log, so choose one you use only for this file.
+  tag: '#SentinelOne v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Evidence: Collect from a Computer'
+    requires_record: false
+    next: Get Threat
+    inputVariables:
+    - name: threat_id
+      label: SentinelOne threat ID
+      formType: text
+    - name: password
+      label: Password for the file
+      formType: password
+  - *id001
+  - name: Threat Found
+    type: decision
+    conditions:
+    - display: threat exists
+      when: '{{ vars.steps.Get_Threat.data.data | length > 0 }}'
+      next: List Applications
+    default: No Such Threat
+  - name: List Applications
+    type: connector
+    connector: sentinelone-v2
+    operation: get_agent_application
+    params:
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+    next: Tell User
+  - name: Tell User
+    type: connector
+    connector: sentinelone-v2
+    operation: broadcast_message_to_agent
+    params:
+      target: Agent IDs
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+      message: The security team is collecting logs from this computer. Please leave it on.
+    ignore_errors: true
+    next: Collect Logs
+  - name: Collect Logs
+    type: connector
+    connector: sentinelone-v2
+    operation: fetch_agent_logs
+    params:
+      target: Agent IDs
+      ids: '{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}'
+      agentLogs: true
+      customerFacingLogs: true
+      platformLogs: false
+    next: Collect File
+  - name: Collect File
+    type: connector
+    connector: sentinelone-v2
+    operation: fetch_threat_file
+    params:
+      ids: '{{ vars.input.params.threat_id | string | trim }}'
+      password: '{{ vars.input.params.password | string | trim }}'
+    next: Collected
+  - name: Collected
+    type: set_variable
+    vars:
+      summary: SentinelOne asked {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }} for its logs and for {{ vars.steps.Get_Threat.data.data[0].threatInfo.threatName }}. Both appear in the console, under Activity. The computer has {{ vars.steps.List_Applications.data | length }} applications.
+  - name: No Such Threat
+    type: set_variable
+    vars:
+      summary: SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed.
+- name: 'Notes: Correct the Newest Note'
+  description: Replaces the text of the newest note of a threat. With an empty text it deletes the note.
+  tag: '#SentinelOne v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Notes: Correct the Newest Note'
+    requires_record: false
+    next: Get Threat
+    inputVariables:
+    - name: threat_id
+      label: SentinelOne threat ID
+      formType: text
+    - name: text
+      label: New text (empty deletes the note)
+      formType: text
+  - *id001
+  - name: Threat Found
+    type: decision
+    conditions:
+    - display: threat exists
+      when: '{{ vars.steps.Get_Threat.data.data | length > 0 }}'
+      next: Get Notes
+    default: No Such Threat
+  - name: Get Notes
+    type: connector
+    connector: sentinelone-v2
+    operation: get_threat_notes
+    params:
+      id: '{{ vars.input.params.threat_id | string | trim }}'
+      sortBy: createdAt
+      sortOrder: Descending
+      limit: 1
+    next: Has a Note
+  - name: Has a Note
+    type: decision
+    conditions:
+    - display: has a note
+      when: '{{ vars.steps.Get_Notes.data.data | length > 0 }}'
+      next: Has Text
+    default: No Note
+  - name: Has Text
+    type: decision
+    conditions:
+    - display: new text
+      when: '{{ vars.input.params.text | default('''', true) | string | trim | length > 0 }}'
+      next: Update
+    default: Delete
+  - name: Update
+    type: connector
+    connector: sentinelone-v2
+    operation: update_threat_note
+    params:
+      id: '{{ vars.input.params.threat_id | string | trim }}'
+      note_id: '{{ vars.steps.Get_Notes.data.data[0].id }}'
+      text: '{{ vars.input.params.text | string | trim }}'
+    next: Updated
+  - name: Updated
+    type: set_variable
+    vars:
+      summary: 'The newest note now reads: {{ vars.steps.Update.data.text }}'
+  - name: Delete
+    type: connector
+    connector: sentinelone-v2
+    operation: delete_threat_note
+    params:
+      id: '{{ vars.input.params.threat_id | string | trim }}'
+      note_id: '{{ vars.steps.Get_Notes.data.data[0].id }}'
+    next: Deleted
+  - name: Deleted
+    type: set_variable
+    vars:
+      summary: The newest note was deleted.
+  - name: No Note
+    type: set_variable
+    vars:
+      summary: This threat has no note. Nothing was changed.
+  - name: No Such Threat
+    type: set_variable
+    vars:
+      summary: SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed.
+- name: 'Report: Vulnerable Applications'
+  description: Counts the critical and high vulnerabilities, reads the details of the first application, and saves the full list as a CSV file in Attachments.
+  tag: '#SentinelOne v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Report: Vulnerable Applications'
+    requires_record: false
+    next: Get Risks
+  - name: Get Risks
+    type: connector
+    connector: sentinelone-v2
+    operation: get_cve
+    params:
+      severities:
+      - Critical
+      - High
+      fetch_all: 'true'
+      max_records: 5000
+    next: Any Risk
+  - name: Any Risk
+    type: decision
+    conditions:
+    - display: risks found
+      when: '{{ vars.steps.Get_Risks.data.data | length > 0 }}'
+      next: Get Application
+    default: Nothing Found
+  - name: Get Application
+    type: connector
+    connector: sentinelone-v2
+    operation: get_application_cve
+    params:
+      agent_application_id: '{{ vars.steps.Get_Risks.data.data[0].applicationId }}'
+      limit: 100
+    next: Get Inventory
+  - name: Get Inventory
+    type: connector
+    connector: sentinelone-v2
+    operation: get_applications
+    params:
+      fetch_all: 'true'
+      max_records: 5000
+    next: Save CSV
+  - name: Save CSV
+    type: connector
+    connector: sentinelone-v2
+    operation: export_applications_risk
+    params:
+      severities:
+      - Critical
+      - High
+    next: Reported
+  - name: Reported
+    type: set_variable
+    vars:
+      summary: '{{ vars.steps.Get_Risks.data.data | length }} critical and high risks in {{ vars.steps.Get_Inventory.data.data | length }} applications. {{ vars.steps.Get_Risks.data.data[0].application }} has {{ vars.steps.Get_Application.data.data | length }} of them. The full list is in Attachments.'
+  - name: Nothing Found
+    type: set_variable
+    vars:
+      summary: SentinelOne reports no critical or high vulnerabilities. No file was saved.
+- name: 'Report: State of All Computers'
+  description: Counts all computers, those with an active threat and those that are isolated, and the alerts of your own detection rules.
+  tag: '#SentinelOne v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Report: State of All Computers'
+    requires_record: false
+    next: Count All
+  - name: Count All
+    type: connector
+    connector: sentinelone-v2
+    operation: get_agent_count
+    params: {}
+    next: Count Infected
+  - name: Count Infected
+    type: connector
+    connector: sentinelone-v2
+    operation: get_agent_count
+    params:
+      infected: 'Yes'
+    next: List Isolated
+  - name: List Isolated
+    type: connector
+    connector: sentinelone-v2
+    operation: get_agents
+    params:
+      networkStatuses:
+      - Disconnected
+      fetch_all: 'true'
+      max_records: 1000
+    next: Get Alerts
+  - name: Get Alerts
+    type: connector
+    connector: sentinelone-v2
+    operation: get_alerts
+    params:
+      limit: 100
+    ignore_errors: true
+    next: Reported
+  - name: Reported
+    type: set_variable
+    vars:
+      summary: '{{ vars.steps.Count_All.data.total }} computers, {{ vars.steps.Count_Infected.data.total }} with an active threat, {{ vars.steps.List_Isolated.data.data | length }} isolated. Alerts of your own rules: {{ vars.steps.Get_Alerts.data.data | length if vars.steps.Get_Alerts.data.data is defined else ''could not be read'' }}.'

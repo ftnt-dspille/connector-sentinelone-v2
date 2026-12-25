@@ -1,0 +1,619 @@
+{
+ "abort_agent_scan": {
+  "affected": ""
+ },
+ "add_note_to_a_threat": {
+  "affected": ""
+ },
+ "agent_action": {
+  "affected": ""
+ },
+ "broadcast_message_to_agent": {
+  "affected": ""
+ },
+ "change_incident_status": {
+  "affected": ""
+ },
+ "create_blacklist_item": [
+  {
+   "id": "",
+   "value": "",
+   "osType": "",
+   "type": "",
+   "description": "",
+   "createdAt": ""
+  }
+ ],
+ "delete_threat_note": {
+  "success": ""
+ },
+ "fetch_agent_logs": {
+  "affected": ""
+ },
+ "fetch_threat_file": {
+  "affected": ""
+ },
+ "fetch_threats": {
+  "data": [],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  },
+  "truncated": ""
+ },
+ "get_agent_application": [
+  {
+   "name": "",
+   "publisher": "",
+   "version": "",
+   "size": "",
+   "installedDate": ""
+  }
+ ],
+ "get_agent_count": {
+  "total": ""
+ },
+ "get_agents": {
+  "data": [
+   {
+    "accountId": "",
+    "accountName": "",
+    "activeDirectory": {
+     "computerDistinguishedName": "",
+     "computerMemberOf": [],
+     "lastUserDistinguishedName": "",
+     "lastUserMemberOf": []
+    },
+    "activeThreats": "",
+    "agentVersion": "",
+    "allowRemoteShell": "",
+    "appsVulnerabilityStatus": "",
+    "cloudProviders": {},
+    "computerName": "",
+    "consoleMigrationStatus": "",
+    "coreCount": "",
+    "cpuCount": "",
+    "cpuId": "",
+    "createdAt": "",
+    "detectionState": "",
+    "domain": "",
+    "encryptedApplications": "",
+    "externalId": "",
+    "externalIp": "",
+    "firewallEnabled": "",
+    "firstFullModeTime": "",
+    "groupId": "",
+    "groupIp": "",
+    "groupName": "",
+    "id": "",
+    "inRemoteShellSession": "",
+    "infected": "",
+    "installerType": "",
+    "isActive": "",
+    "isDecommissioned": "",
+    "isPendingUninstall": "",
+    "isUninstalled": "",
+    "isUpToDate": "",
+    "lastActiveDate": "",
+    "lastIpToMgmt": "",
+    "lastLoggedInUserName": "",
+    "licenseKey": "",
+    "locationEnabled": "",
+    "locationType": "",
+    "locations": [],
+    "machineType": "",
+    "mitigationMode": "",
+    "mitigationModeSuspicious": "",
+    "modelName": "",
+    "networkInterfaces": [
+     {
+      "gatewayIp": "",
+      "gatewayMacAddress": "",
+      "id": "",
+      "inet": [
+       ""
+      ],
+      "inet6": [],
+      "name": "",
+      "physical": ""
+     }
+    ],
+    "networkQuarantineEnabled": "",
+    "networkStatus": "",
+    "operationalState": "",
+    "operationalStateExpiration": "",
+    "osArch": "",
+    "osName": "",
+    "osRevision": "",
+    "osStartTime": "",
+    "osType": "",
+    "osUsername": "",
+    "rangerStatus": "",
+    "rangerVersion": "",
+    "registeredAt": "",
+    "remoteProfilingState": "",
+    "remoteProfilingStateExpiration": "",
+    "scanAbortedAt": "",
+    "scanFinishedAt": "",
+    "scanStartedAt": "",
+    "scanStatus": "",
+    "serialNumber": "",
+    "siteId": "",
+    "siteName": "",
+    "storageName": "",
+    "storageType": "",
+    "tags": {
+     "sentinelone": []
+    },
+    "threatRebootRequired": "",
+    "totalMemory": "",
+    "updatedAt": "",
+    "userActionsNeeded": [],
+    "uuid": ""
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  }
+ },
+ "get_application_cve": {
+  "data": [
+   {
+    "cveId": "",
+    "severity": "",
+    "baseScore": "",
+    "applicationId": ""
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  }
+ },
+ "get_applications": {
+  "data": [
+   {
+    "applicationName": "",
+    "applicationVendor": "",
+    "applicationVersionsCount": "",
+    "endpointsCount": ""
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  }
+ },
+ "get_blocklist": {
+  "data": [
+   {
+    "id": "",
+    "value": "",
+    "osType": "",
+    "type": "",
+    "description": "",
+    "createdAt": ""
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  }
+ },
+ "get_cve": {
+  "data": [
+   {
+    "id": "",
+    "endpointId": "",
+    "endpointName": "",
+    "applicationId": "",
+    "application": "",
+    "applicationName": "",
+    "applicationVendor": "",
+    "cveId": "",
+    "severity": "",
+    "baseScore": "",
+    "mitigationStatus": "",
+    "detectionDate": ""
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  }
+ },
+ "get_hash_details": {
+  "verdict": ""
+ },
+ "get_threat_details": [
+  {
+   "agentDetectionInfo": {
+    "accountId": "",
+    "accountName": "",
+    "agentDetectionState": "",
+    "agentDomain": "",
+    "agentIpV4": "",
+    "agentIpV6": "",
+    "agentLastLoggedInUpn": "",
+    "agentLastLoggedInUserMail": "",
+    "agentLastLoggedInUserName": "",
+    "agentMitigationMode": "",
+    "agentOsName": "",
+    "agentOsRevision": "",
+    "agentRegisteredAt": "",
+    "agentUuid": "",
+    "agentVersion": "",
+    "cloudProviders": {},
+    "externalIp": "",
+    "groupId": "",
+    "groupName": "",
+    "siteId": "",
+    "siteName": ""
+   },
+   "agentRealtimeInfo": {
+    "accountId": "",
+    "accountName": "",
+    "activeThreats": "",
+    "agentComputerName": "",
+    "agentDecommissionedAt": "",
+    "agentDomain": "",
+    "agentId": "",
+    "agentInfected": "",
+    "agentIsActive": "",
+    "agentIsDecommissioned": "",
+    "agentMachineType": "",
+    "agentMitigationMode": "",
+    "agentNetworkStatus": "",
+    "agentOsName": "",
+    "agentOsRevision": "",
+    "agentOsType": "",
+    "agentUuid": "",
+    "agentVersion": "",
+    "groupId": "",
+    "groupName": "",
+    "networkInterfaces": [
+     {
+      "gatewayIp": "",
+      "gatewayMacAddress": "",
+      "id": "",
+      "inet": [
+       ""
+      ],
+      "inet6": [],
+      "name": "",
+      "physical": ""
+     }
+    ],
+    "operationalState": "",
+    "rebootRequired": "",
+    "scanAbortedAt": "",
+    "scanFinishedAt": "",
+    "scanStartedAt": "",
+    "scanStatus": "",
+    "siteId": "",
+    "siteName": "",
+    "storageName": "",
+    "storageType": "",
+    "userActionsNeeded": []
+   },
+   "containerInfo": {
+    "id": "",
+    "image": "",
+    "labels": "",
+    "name": ""
+   },
+   "id": "",
+   "indicators": [],
+   "kubernetesInfo": {
+    "cluster": "",
+    "controllerKind": "",
+    "controllerLabels": "",
+    "controllerName": "",
+    "namespace": "",
+    "namespaceLabels": "",
+    "node": "",
+    "pod": "",
+    "podLabels": ""
+   },
+   "mitigationStatus": [],
+   "threatInfo": {
+    "analystVerdict": "",
+    "analystVerdictDescription": "",
+    "automaticallyResolved": "",
+    "browserType": "",
+    "certificateId": "",
+    "classification": "",
+    "classificationSource": "",
+    "cloudFilesHashVerdict": "",
+    "collectionId": "",
+    "confidenceLevel": "",
+    "createdAt": "",
+    "detectionEngines": [],
+    "detectionType": "",
+    "engines": [
+     ""
+    ],
+    "externalTicketExists": "",
+    "externalTicketId": "",
+    "failedActions": "",
+    "fileExtension": "",
+    "fileExtensionType": "",
+    "filePath": "",
+    "fileSize": "",
+    "fileVerificationType": "",
+    "identifiedAt": "",
+    "incidentStatus": "",
+    "incidentStatusDescription": "",
+    "initiatedBy": "",
+    "initiatedByDescription": "",
+    "initiatingUserId": "",
+    "initiatingUsername": "",
+    "isFileless": "",
+    "isValidCertificate": "",
+    "maliciousProcessArguments": "",
+    "md5": "",
+    "mitigatedPreemptively": "",
+    "mitigationStatus": "",
+    "mitigationStatusDescription": "",
+    "originatorProcess": "",
+    "pendingActions": "",
+    "processUser": "",
+    "publisherName": "",
+    "reachedEventsLimit": "",
+    "rebootRequired": "",
+    "sha1": "",
+    "sha256": "",
+    "storyline": "",
+    "threatId": "",
+    "threatName": "",
+    "updatedAt": ""
+   },
+   "whiteningOptions": []
+  }
+ ],
+ "get_threat_events": {
+  "data": [
+   {
+    "id": "",
+    "threatId": "",
+    "eventType": "",
+    "createdAt": "",
+    "processName": "",
+    "user": "",
+    "processCmd": "",
+    "fileFullName": "",
+    "fileSha1": "",
+    "agentName": ""
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  }
+ },
+ "get_threat_notes": {
+  "data": [
+   {
+    "id": "",
+    "text": "",
+    "createdAt": "",
+    "updatedAt": ""
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  }
+ },
+ "get_threat_timeline": {
+  "data": [
+   {
+    "id": "",
+    "threatId": "",
+    "activityType": "",
+    "createdAt": "",
+    "primaryDescription": "",
+    "secondaryDescription": "",
+    "data": {}
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  }
+ },
+ "initiate_agent_scan": {
+  "affected": ""
+ },
+ "list_all_threats": {
+  "data": [
+   {
+    "agentDetectionInfo": {
+     "accountId": "",
+     "accountName": "",
+     "agentDetectionState": "",
+     "agentDomain": "",
+     "agentIpV4": "",
+     "agentIpV6": "",
+     "agentLastLoggedInUpn": "",
+     "agentLastLoggedInUserMail": "",
+     "agentLastLoggedInUserName": "",
+     "agentMitigationMode": "",
+     "agentOsName": "",
+     "agentOsRevision": "",
+     "agentRegisteredAt": "",
+     "agentUuid": "",
+     "agentVersion": "",
+     "cloudProviders": {},
+     "externalIp": "",
+     "groupId": "",
+     "groupName": "",
+     "siteId": "",
+     "siteName": ""
+    },
+    "agentRealtimeInfo": {
+     "accountId": "",
+     "accountName": "",
+     "activeThreats": "",
+     "agentComputerName": "",
+     "agentDecommissionedAt": "",
+     "agentDomain": "",
+     "agentId": "",
+     "agentInfected": "",
+     "agentIsActive": "",
+     "agentIsDecommissioned": "",
+     "agentMachineType": "",
+     "agentMitigationMode": "",
+     "agentNetworkStatus": "",
+     "agentOsName": "",
+     "agentOsRevision": "",
+     "agentOsType": "",
+     "agentUuid": "",
+     "agentVersion": "",
+     "groupId": "",
+     "groupName": "",
+     "networkInterfaces": [
+      {
+       "gatewayIp": "",
+       "gatewayMacAddress": "",
+       "id": "",
+       "inet": [
+        ""
+       ],
+       "inet6": [],
+       "name": "",
+       "physical": ""
+      }
+     ],
+     "operationalState": "",
+     "rebootRequired": "",
+     "scanAbortedAt": "",
+     "scanFinishedAt": "",
+     "scanStartedAt": "",
+     "scanStatus": "",
+     "siteId": "",
+     "siteName": "",
+     "storageName": "",
+     "storageType": "",
+     "userActionsNeeded": []
+    },
+    "containerInfo": {
+     "id": "",
+     "image": "",
+     "labels": "",
+     "name": ""
+    },
+    "id": "",
+    "indicators": [],
+    "kubernetesInfo": {
+     "cluster": "",
+     "controllerKind": "",
+     "controllerLabels": "",
+     "controllerName": "",
+     "namespace": "",
+     "namespaceLabels": "",
+     "node": "",
+     "pod": "",
+     "podLabels": ""
+    },
+    "mitigationStatus": [],
+    "threatInfo": {
+     "analystVerdict": "",
+     "analystVerdictDescription": "",
+     "automaticallyResolved": "",
+     "browserType": "",
+     "certificateId": "",
+     "classification": "",
+     "classificationSource": "",
+     "cloudFilesHashVerdict": "",
+     "collectionId": "",
+     "confidenceLevel": "",
+     "createdAt": "",
+     "detectionEngines": [],
+     "detectionType": "",
+     "engines": [
+      ""
+     ],
+     "externalTicketExists": "",
+     "externalTicketId": "",
+     "failedActions": "",
+     "fileExtension": "",
+     "fileExtensionType": "",
+     "filePath": "",
+     "fileSize": "",
+     "fileVerificationType": "",
+     "identifiedAt": "",
+     "incidentStatus": "",
+     "incidentStatusDescription": "",
+     "initiatedBy": "",
+     "initiatedByDescription": "",
+     "initiatingUserId": "",
+     "initiatingUsername": "",
+     "isFileless": "",
+     "isValidCertificate": "",
+     "maliciousProcessArguments": "",
+     "md5": "",
+     "mitigatedPreemptively": "",
+     "mitigationStatus": "",
+     "mitigationStatusDescription": "",
+     "originatorProcess": "",
+     "pendingActions": "",
+     "processUser": "",
+     "publisherName": "",
+     "reachedEventsLimit": "",
+     "rebootRequired": "",
+     "sha1": "",
+     "sha256": "",
+     "storyline": "",
+     "threatId": "",
+     "threatName": "",
+     "updatedAt": ""
+    },
+    "whiteningOptions": []
+   }
+  ],
+  "pagination": {
+   "nextCursor": "",
+   "totalItems": ""
+  },
+  "truncated": ""
+ },
+ "mitigate_threats": {
+  "affected": ""
+ },
+ "reconnect_agent": {
+  "affected": ""
+ },
+ "run_query": {
+  "data": [
+   {
+    "timestamp": "",
+    "values": {
+     "event.time": "",
+     "event.type": "",
+     "endpoint.name": "",
+     "src.process.user": "",
+     "src.process.name": "",
+     "tgt.process.cmdline": "",
+     "tgt.file.path": "",
+     "tgt.file.sha1": ""
+    }
+   }
+  ],
+  "count": "",
+  "matchCount": "",
+  "startTime": "",
+  "endTime": "",
+  "truncated": ""
+ },
+ "set_analyst_verdict": {
+  "affected": ""
+ },
+ "update_threat_note": {
+  "id": "",
+  "text": "",
+  "createdAt": "",
+  "updatedAt": ""
+ }
+}

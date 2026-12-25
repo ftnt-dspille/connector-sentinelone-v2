@@ -1,0 +1,4525 @@
+{
+  "name": "sentinelone-v2",
+  "label": "SentinelOne v2",
+  "version": "1.0.3",
+  "publisher": "Community",
+  "cs_approved": false,
+  "cs_compatible": true,
+  "description": "Investigates and responds to SentinelOne threats: fetches threats in any number, records verdicts, isolates and scans computers, blocks hashes, and searches events. Tested against a mock of the SentinelOne API, not yet against a live console.",
+  "category": "Endpoint Security",
+  "icon_small_name": "sentinelone-v2_small.png",
+  "icon_large_name": "sentinelone-v2_large.png",
+  "help_online": "",
+  "ingestion_supported": true,
+  "ingestion_modes": [
+    "scheduled"
+  ],
+  "tags": [
+    "EDR",
+    "Endpoint"
+  ],
+  "configuration": {
+    "fields": [
+      {
+        "name": "host_name",
+        "title": "Server URL",
+        "type": "text",
+        "required": true,
+        "editable": true,
+        "visible": true,
+        "description": "The address of your SentinelOne console, for example https://example.sentinelone.net.",
+        "tooltip": "The address of your SentinelOne console, for example https://example.sentinelone.net.",
+        "placeholder": "https://example.sentinelone.net"
+      },
+      {
+        "name": "apiToken",
+        "title": "API Token",
+        "type": "password",
+        "required": true,
+        "editable": true,
+        "visible": true,
+        "description": "The API token of a service user. In the console: Settings, Users, Service Users.",
+        "tooltip": "The API token of a service user. In the console: Settings, Users, Service Users."
+      },
+      {
+        "name": "timeout",
+        "title": "Timeout",
+        "type": "integer",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "description": "Seconds to wait for each answer.",
+        "tooltip": "Seconds to wait for each answer.",
+        "value": 60
+      },
+      {
+        "name": "verify_ssl",
+        "title": "Verify SSL",
+        "type": "checkbox",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "description": "Check the certificate of the console.",
+        "tooltip": "Check the certificate of the console.",
+        "value": true
+      }
+    ]
+  },
+  "operations": [
+    {
+      "operation": "fetch_threats",
+      "title": "Fetch Threats",
+      "description": "Returns every threat that matches, across all pages, oldest first. Data ingestion uses this action.",
+      "annotation": "fetch_threats",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "createdAt__gt",
+          "title": "Created After",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only what was created after this time.",
+          "tooltip": "(Optional) Only what was created after this time."
+        },
+        {
+          "name": "createdAt__lt",
+          "title": "Created Before",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only what was created before this time.",
+          "tooltip": "(Optional) Only what was created before this time."
+        },
+        {
+          "name": "updatedAt__gt",
+          "title": "Updated After",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only threats changed after this time. New threats count as changed.",
+          "tooltip": "(Optional) Only threats changed after this time. New threats count as changed."
+        },
+        {
+          "name": "updatedAt__lt",
+          "title": "Updated Before",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only threats changed before this time.",
+          "tooltip": "(Optional) Only threats changed before this time."
+        },
+        {
+          "name": "agentIds",
+          "title": "Agent IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only threats on these agents.",
+          "tooltip": "(Optional) Only threats on these agents."
+        },
+        {
+          "name": "contentHashes",
+          "title": "File SHA1 Hashes",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only threats of files with these SHA1 hashes.",
+          "tooltip": "(Optional) Only threats of files with these SHA1 hashes."
+        },
+        {
+          "name": "query",
+          "title": "Search Text",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Text to find in the computer name, file path, hash, command line and other details.",
+          "tooltip": "(Optional) Text to find in the computer name, file path, hash, command line and other details."
+        },
+        {
+          "name": "incidentStatuses",
+          "title": "Incident Statuses",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these statuses.",
+          "tooltip": "(Optional) Only these statuses.",
+          "options": [
+            "Unresolved",
+            "In Progress",
+            "Resolved"
+          ]
+        },
+        {
+          "name": "analystVerdicts",
+          "title": "Analyst Verdicts",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these verdicts.",
+          "tooltip": "(Optional) Only these verdicts.",
+          "options": [
+            "True Positive",
+            "False Positive",
+            "Suspicious",
+            "Undefined"
+          ]
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "max_records",
+          "title": "Maximum Records",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Stops here. The answer then says truncated: true.",
+          "tooltip": "Stops here. The answer then says truncated: true.",
+          "value": 10000
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        },
+        "truncated": ""
+      }
+    },
+    {
+      "operation": "list_all_threats",
+      "title": "List Threats",
+      "description": "Returns threats that match the filters, one page or all pages.",
+      "annotation": "list_all_threats",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "createdAt__gt",
+          "title": "Created After",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only what was created after this time.",
+          "tooltip": "(Optional) Only what was created after this time."
+        },
+        {
+          "name": "createdAt__lt",
+          "title": "Created Before",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only what was created before this time.",
+          "tooltip": "(Optional) Only what was created before this time."
+        },
+        {
+          "name": "updatedAt__gt",
+          "title": "Updated After",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only threats changed after this time. New threats count as changed.",
+          "tooltip": "(Optional) Only threats changed after this time. New threats count as changed."
+        },
+        {
+          "name": "updatedAt__lt",
+          "title": "Updated Before",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only threats changed before this time.",
+          "tooltip": "(Optional) Only threats changed before this time."
+        },
+        {
+          "name": "agentIds",
+          "title": "Agent IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only threats on these agents.",
+          "tooltip": "(Optional) Only threats on these agents."
+        },
+        {
+          "name": "contentHashes",
+          "title": "File SHA1 Hashes",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only threats of files with these SHA1 hashes.",
+          "tooltip": "(Optional) Only threats of files with these SHA1 hashes."
+        },
+        {
+          "name": "query",
+          "title": "Search Text",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Text to find in the computer name, file path, hash, command line and other details.",
+          "tooltip": "(Optional) Text to find in the computer name, file path, hash, command line and other details."
+        },
+        {
+          "name": "incidentStatuses",
+          "title": "Incident Statuses",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these statuses.",
+          "tooltip": "(Optional) Only these statuses.",
+          "options": [
+            "Unresolved",
+            "In Progress",
+            "Resolved"
+          ]
+        },
+        {
+          "name": "analystVerdicts",
+          "title": "Analyst Verdicts",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these verdicts.",
+          "tooltip": "(Optional) Only these verdicts.",
+          "options": [
+            "True Positive",
+            "False Positive",
+            "Suspicious",
+            "Undefined"
+          ]
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example createdAt.",
+          "tooltip": "(Optional) A field to sort by, for example createdAt."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "agentDetectionInfo": {
+              "accountId": "",
+              "accountName": "",
+              "agentDetectionState": "",
+              "agentDomain": "",
+              "agentIpV4": "",
+              "agentIpV6": "",
+              "agentLastLoggedInUpn": "",
+              "agentLastLoggedInUserMail": "",
+              "agentLastLoggedInUserName": "",
+              "agentMitigationMode": "",
+              "agentOsName": "",
+              "agentOsRevision": "",
+              "agentRegisteredAt": "",
+              "agentUuid": "",
+              "agentVersion": "",
+              "cloudProviders": {},
+              "externalIp": "",
+              "groupId": "",
+              "groupName": "",
+              "siteId": "",
+              "siteName": ""
+            },
+            "agentRealtimeInfo": {
+              "accountId": "",
+              "accountName": "",
+              "activeThreats": "",
+              "agentComputerName": "",
+              "agentDecommissionedAt": "",
+              "agentDomain": "",
+              "agentId": "",
+              "agentInfected": "",
+              "agentIsActive": "",
+              "agentIsDecommissioned": "",
+              "agentMachineType": "",
+              "agentMitigationMode": "",
+              "agentNetworkStatus": "",
+              "agentOsName": "",
+              "agentOsRevision": "",
+              "agentOsType": "",
+              "agentUuid": "",
+              "agentVersion": "",
+              "groupId": "",
+              "groupName": "",
+              "networkInterfaces": [
+                {
+                  "gatewayIp": "",
+                  "gatewayMacAddress": "",
+                  "id": "",
+                  "inet": [
+                    ""
+                  ],
+                  "inet6": [],
+                  "name": "",
+                  "physical": ""
+                }
+              ],
+              "operationalState": "",
+              "rebootRequired": "",
+              "scanAbortedAt": "",
+              "scanFinishedAt": "",
+              "scanStartedAt": "",
+              "scanStatus": "",
+              "siteId": "",
+              "siteName": "",
+              "storageName": "",
+              "storageType": "",
+              "userActionsNeeded": []
+            },
+            "containerInfo": {
+              "id": "",
+              "image": "",
+              "labels": "",
+              "name": ""
+            },
+            "id": "",
+            "indicators": [],
+            "kubernetesInfo": {
+              "cluster": "",
+              "controllerKind": "",
+              "controllerLabels": "",
+              "controllerName": "",
+              "namespace": "",
+              "namespaceLabels": "",
+              "node": "",
+              "pod": "",
+              "podLabels": ""
+            },
+            "mitigationStatus": [],
+            "threatInfo": {
+              "analystVerdict": "",
+              "analystVerdictDescription": "",
+              "automaticallyResolved": "",
+              "browserType": "",
+              "certificateId": "",
+              "classification": "",
+              "classificationSource": "",
+              "cloudFilesHashVerdict": "",
+              "collectionId": "",
+              "confidenceLevel": "",
+              "createdAt": "",
+              "detectionEngines": [],
+              "detectionType": "",
+              "engines": [
+                ""
+              ],
+              "externalTicketExists": "",
+              "externalTicketId": "",
+              "failedActions": "",
+              "fileExtension": "",
+              "fileExtensionType": "",
+              "filePath": "",
+              "fileSize": "",
+              "fileVerificationType": "",
+              "identifiedAt": "",
+              "incidentStatus": "",
+              "incidentStatusDescription": "",
+              "initiatedBy": "",
+              "initiatedByDescription": "",
+              "initiatingUserId": "",
+              "initiatingUsername": "",
+              "isFileless": "",
+              "isValidCertificate": "",
+              "maliciousProcessArguments": "",
+              "md5": "",
+              "mitigatedPreemptively": "",
+              "mitigationStatus": "",
+              "mitigationStatusDescription": "",
+              "originatorProcess": "",
+              "pendingActions": "",
+              "processUser": "",
+              "publisherName": "",
+              "reachedEventsLimit": "",
+              "rebootRequired": "",
+              "sha1": "",
+              "sha256": "",
+              "storyline": "",
+              "threatId": "",
+              "threatName": "",
+              "updatedAt": ""
+            },
+            "whiteningOptions": []
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        },
+        "truncated": ""
+      }
+    },
+    {
+      "operation": "get_threat_details",
+      "title": "Get Threat Details",
+      "description": "Returns the full record of one or more threats. Fails when a threat does not exist.",
+      "annotation": "get_threat_details",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "ids",
+          "title": "Threat IDs",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One or more threat IDs, separated by commas.",
+          "tooltip": "One or more threat IDs, separated by commas."
+        }
+      ],
+      "output_schema": [
+        {
+          "agentDetectionInfo": {
+            "accountId": "",
+            "accountName": "",
+            "agentDetectionState": "",
+            "agentDomain": "",
+            "agentIpV4": "",
+            "agentIpV6": "",
+            "agentLastLoggedInUpn": "",
+            "agentLastLoggedInUserMail": "",
+            "agentLastLoggedInUserName": "",
+            "agentMitigationMode": "",
+            "agentOsName": "",
+            "agentOsRevision": "",
+            "agentRegisteredAt": "",
+            "agentUuid": "",
+            "agentVersion": "",
+            "cloudProviders": {},
+            "externalIp": "",
+            "groupId": "",
+            "groupName": "",
+            "siteId": "",
+            "siteName": ""
+          },
+          "agentRealtimeInfo": {
+            "accountId": "",
+            "accountName": "",
+            "activeThreats": "",
+            "agentComputerName": "",
+            "agentDecommissionedAt": "",
+            "agentDomain": "",
+            "agentId": "",
+            "agentInfected": "",
+            "agentIsActive": "",
+            "agentIsDecommissioned": "",
+            "agentMachineType": "",
+            "agentMitigationMode": "",
+            "agentNetworkStatus": "",
+            "agentOsName": "",
+            "agentOsRevision": "",
+            "agentOsType": "",
+            "agentUuid": "",
+            "agentVersion": "",
+            "groupId": "",
+            "groupName": "",
+            "networkInterfaces": [
+              {
+                "gatewayIp": "",
+                "gatewayMacAddress": "",
+                "id": "",
+                "inet": [
+                  ""
+                ],
+                "inet6": [],
+                "name": "",
+                "physical": ""
+              }
+            ],
+            "operationalState": "",
+            "rebootRequired": "",
+            "scanAbortedAt": "",
+            "scanFinishedAt": "",
+            "scanStartedAt": "",
+            "scanStatus": "",
+            "siteId": "",
+            "siteName": "",
+            "storageName": "",
+            "storageType": "",
+            "userActionsNeeded": []
+          },
+          "containerInfo": {
+            "id": "",
+            "image": "",
+            "labels": "",
+            "name": ""
+          },
+          "id": "",
+          "indicators": [],
+          "kubernetesInfo": {
+            "cluster": "",
+            "controllerKind": "",
+            "controllerLabels": "",
+            "controllerName": "",
+            "namespace": "",
+            "namespaceLabels": "",
+            "node": "",
+            "pod": "",
+            "podLabels": ""
+          },
+          "mitigationStatus": [],
+          "threatInfo": {
+            "analystVerdict": "",
+            "analystVerdictDescription": "",
+            "automaticallyResolved": "",
+            "browserType": "",
+            "certificateId": "",
+            "classification": "",
+            "classificationSource": "",
+            "cloudFilesHashVerdict": "",
+            "collectionId": "",
+            "confidenceLevel": "",
+            "createdAt": "",
+            "detectionEngines": [],
+            "detectionType": "",
+            "engines": [
+              ""
+            ],
+            "externalTicketExists": "",
+            "externalTicketId": "",
+            "failedActions": "",
+            "fileExtension": "",
+            "fileExtensionType": "",
+            "filePath": "",
+            "fileSize": "",
+            "fileVerificationType": "",
+            "identifiedAt": "",
+            "incidentStatus": "",
+            "incidentStatusDescription": "",
+            "initiatedBy": "",
+            "initiatedByDescription": "",
+            "initiatingUserId": "",
+            "initiatingUsername": "",
+            "isFileless": "",
+            "isValidCertificate": "",
+            "maliciousProcessArguments": "",
+            "md5": "",
+            "mitigatedPreemptively": "",
+            "mitigationStatus": "",
+            "mitigationStatusDescription": "",
+            "originatorProcess": "",
+            "pendingActions": "",
+            "processUser": "",
+            "publisherName": "",
+            "reachedEventsLimit": "",
+            "rebootRequired": "",
+            "sha1": "",
+            "sha256": "",
+            "storyline": "",
+            "threatId": "",
+            "threatName": "",
+            "updatedAt": ""
+          },
+          "whiteningOptions": []
+        }
+      ]
+    },
+    {
+      "operation": "get_threat_events",
+      "title": "Get Threat Events",
+      "description": "Returns the processes, files, network connections and other events recorded for a threat.",
+      "annotation": "get_threat_events",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "threat_id",
+          "title": "Threat ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the threat.",
+          "tooltip": "The ID of the threat."
+        },
+        {
+          "name": "eventId",
+          "title": "Event ID",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only this process and its children.",
+          "tooltip": "(Optional) Only this process and its children."
+        },
+        {
+          "name": "processName__like",
+          "title": "Process Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of a process name.",
+          "tooltip": "(Optional) Part of a process name."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "id": "",
+            "threatId": "",
+            "eventType": "",
+            "createdAt": "",
+            "processName": "",
+            "user": "",
+            "processCmd": "",
+            "fileFullName": "",
+            "fileSha1": "",
+            "agentName": ""
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        }
+      }
+    },
+    {
+      "operation": "get_threat_timeline",
+      "title": "Get Threat Timeline",
+      "description": "Returns what happened to a threat: detection, mitigation, status changes and who made them.",
+      "annotation": "get_threat_timeline",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "id",
+          "title": "Threat ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the threat.",
+          "tooltip": "The ID of the threat."
+        },
+        {
+          "name": "query",
+          "title": "Search Text",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Text to find in the entries.",
+          "tooltip": "(Optional) Text to find in the entries."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example createdAt.",
+          "tooltip": "(Optional) A field to sort by, for example createdAt."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "id": "",
+            "threatId": "",
+            "activityType": "",
+            "createdAt": "",
+            "primaryDescription": "",
+            "secondaryDescription": "",
+            "data": {}
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        }
+      }
+    },
+    {
+      "operation": "set_analyst_verdict",
+      "title": "Set Analyst Verdict",
+      "description": "Records whether threats are real. False Positive replaces the old Mark Threat as Benign action.",
+      "annotation": "set_analyst_verdict",
+      "category": "remediation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "ids",
+          "title": "Threat IDs",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One or more threat IDs, separated by commas.",
+          "tooltip": "One or more threat IDs, separated by commas."
+        },
+        {
+          "name": "analystVerdict",
+          "title": "Analyst Verdict",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The verdict to record.",
+          "tooltip": "The verdict to record.",
+          "options": [
+            "True Positive",
+            "False Positive",
+            "Suspicious",
+            "Undefined"
+          ],
+          "value": "True Positive"
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "change_incident_status",
+      "title": "Change Incident Status",
+      "description": "Sets the incident status of threats.",
+      "annotation": "change_incident_status",
+      "category": "remediation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "threatID",
+          "title": "Threat IDs",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One or more threat IDs, separated by commas.",
+          "tooltip": "One or more threat IDs, separated by commas."
+        },
+        {
+          "name": "incidentStatus",
+          "title": "Incident Status",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The new status.",
+          "tooltip": "The new status.",
+          "options": [
+            "Unresolved",
+            "In Progress",
+            "Resolved"
+          ],
+          "value": "In Progress"
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "mitigate_threats",
+      "title": "Mitigate Threats",
+      "description": "Kills, quarantines, remediates or rolls back threats. Remediate works on Windows and macOS, rollback only on Windows.",
+      "annotation": "mitigate_threats",
+      "category": "remediation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "ids",
+          "title": "Threat IDs",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One or more threat IDs, separated by commas.",
+          "tooltip": "One or more threat IDs, separated by commas."
+        },
+        {
+          "name": "action",
+          "title": "Action",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "What to do with the threats.",
+          "tooltip": "What to do with the threats.",
+          "options": [
+            "Kill",
+            "Quarantine",
+            "Un-Quarantine",
+            "Remediate",
+            "Rollback-Remediation"
+          ],
+          "value": "Quarantine"
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "fetch_threat_file",
+      "title": "Fetch Threat File",
+      "description": "Asks the agent to upload the file of a threat to the SentinelOne console, encrypted with a password. The file itself stays in the console.",
+      "annotation": "fetch_threat_file",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "ids",
+          "title": "Threat ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of one threat.",
+          "tooltip": "The ID of one threat."
+        },
+        {
+          "name": "password",
+          "title": "Password",
+          "type": "password",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The password that will open the file. It stays readable in the playbook run log, so use it only for this file.",
+          "tooltip": "The password that will open the file. It stays readable in the playbook run log, so use it only for this file."
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "add_note_to_a_threat",
+      "title": "Add Note to Threats",
+      "description": "Adds the same note to one or more threats.",
+      "annotation": "add_note_to_a_threat",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "threatID",
+          "title": "Threat IDs",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One or more threat IDs, separated by commas.",
+          "tooltip": "One or more threat IDs, separated by commas."
+        },
+        {
+          "name": "note",
+          "title": "Note",
+          "type": "textarea",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The text of the note.",
+          "tooltip": "The text of the note."
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "get_threat_notes",
+      "title": "Get Threat Notes",
+      "description": "Returns the notes of a threat.",
+      "annotation": "get_threat_notes",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "id",
+          "title": "Threat ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the threat.",
+          "tooltip": "The ID of the threat."
+        },
+        {
+          "name": "creator__like",
+          "title": "Written By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the name of the author.",
+          "tooltip": "(Optional) Part of the name of the author."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example createdAt.",
+          "tooltip": "(Optional) A field to sort by, for example createdAt."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "id": "",
+            "text": "",
+            "createdAt": "",
+            "updatedAt": ""
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        }
+      }
+    },
+    {
+      "operation": "update_threat_note",
+      "title": "Update Threat Note",
+      "description": "Replaces the text of a note.",
+      "annotation": "update_threat_note",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "id",
+          "title": "Threat ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the threat.",
+          "tooltip": "The ID of the threat."
+        },
+        {
+          "name": "note_id",
+          "title": "Note ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the note. Get Threat Notes returns it.",
+          "tooltip": "The ID of the note. Get Threat Notes returns it."
+        },
+        {
+          "name": "text",
+          "title": "Note",
+          "type": "textarea",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The new text.",
+          "tooltip": "The new text."
+        }
+      ],
+      "output_schema": {
+        "id": "",
+        "text": "",
+        "createdAt": "",
+        "updatedAt": ""
+      }
+    },
+    {
+      "operation": "delete_threat_note",
+      "title": "Delete Threat Note",
+      "description": "Deletes a note.",
+      "annotation": "delete_threat_note",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "id",
+          "title": "Threat ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the threat.",
+          "tooltip": "The ID of the threat."
+        },
+        {
+          "name": "note_id",
+          "title": "Note ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the note. Get Threat Notes returns it.",
+          "tooltip": "The ID of the note. Get Threat Notes returns it."
+        }
+      ],
+      "output_schema": {
+        "success": ""
+      }
+    },
+    {
+      "operation": "get_hash_details",
+      "title": "Get Hash Verdict",
+      "description": "Returns whether SentinelOne knows a SHA1 hash as malicious. SentinelOne marks this call as deprecated and offers no replacement.",
+      "annotation": "get_hash_details",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "hash_id",
+          "title": "SHA1 Hash",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One SHA1 hash.",
+          "tooltip": "One SHA1 hash."
+        }
+      ],
+      "output_schema": {
+        "verdict": ""
+      }
+    },
+    {
+      "operation": "create_blacklist_item",
+      "title": "Create Blocklist Item",
+      "description": "Blocks a file by its hash, for the whole tenant or for accounts, sites or groups.",
+      "annotation": "create_blacklist_item",
+      "category": "containment",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "osType",
+          "title": "OS Type",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The operating system the file runs on.",
+          "tooltip": "The operating system the file runs on.",
+          "options": [
+            "Windows",
+            "MacOS",
+            "Linux",
+            "Windows Legacy"
+          ],
+          "value": "Windows"
+        },
+        {
+          "name": "hashValue",
+          "title": "SHA1 Hash",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Enter a SHA1 hash, a SHA256 hash, or both.",
+          "tooltip": "Enter a SHA1 hash, a SHA256 hash, or both."
+        },
+        {
+          "name": "sha256Value",
+          "title": "SHA256 Hash",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Enter a SHA1 hash, a SHA256 hash, or both.",
+          "tooltip": "Enter a SHA1 hash, a SHA256 hash, or both."
+        },
+        {
+          "name": "description",
+          "title": "Description",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Why the file is blocked.",
+          "tooltip": "(Optional) Why the file is blocked."
+        },
+        {
+          "name": "tenant",
+          "title": "Whole Tenant",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Block it everywhere. Otherwise enter accounts, sites or groups.",
+          "tooltip": "Block it everywhere. Otherwise enter accounts, sites or groups.",
+          "value": false
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        }
+      ],
+      "output_schema": [
+        {
+          "id": "",
+          "value": "",
+          "osType": "",
+          "type": "",
+          "description": "",
+          "createdAt": ""
+        }
+      ]
+    },
+    {
+      "operation": "get_blocklist",
+      "title": "Get Blocklist",
+      "description": "Returns the hashes on the blocklist, those inherited from a wider scope included.",
+      "annotation": "get_blocklist",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "value",
+          "title": "Hash",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only this hash.",
+          "tooltip": "(Optional) Only this hash."
+        },
+        {
+          "name": "query",
+          "title": "Search Text",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Text to find in the items.",
+          "tooltip": "(Optional) Text to find in the items."
+        },
+        {
+          "name": "osTypes",
+          "title": "OS Types",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these operating systems.",
+          "tooltip": "(Optional) Only these operating systems.",
+          "options": [
+            "Windows",
+            "MacOS",
+            "Linux",
+            "Windows Legacy"
+          ]
+        },
+        {
+          "name": "tenant",
+          "title": "Whole Tenant",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Only the list of the whole tenant.",
+          "tooltip": "Only the list of the whole tenant.",
+          "value": false
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example createdAt.",
+          "tooltip": "(Optional) A field to sort by, for example createdAt."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "id": "",
+            "value": "",
+            "osType": "",
+            "type": "",
+            "description": "",
+            "createdAt": ""
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        }
+      }
+    },
+    {
+      "operation": "get_agents",
+      "title": "Get Agents",
+      "description": "Returns agents and the computers they run on. Without filters it returns all of them, online or not.",
+      "annotation": "get_agents",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "ids",
+          "title": "Agent IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these agents.",
+          "tooltip": "(Optional) Only these agents."
+        },
+        {
+          "name": "computerName__like",
+          "title": "Computer Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the computer name.",
+          "tooltip": "(Optional) Part of the computer name."
+        },
+        {
+          "name": "query",
+          "title": "Search Text",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Text to find in any detail of the agent.",
+          "tooltip": "(Optional) Text to find in any detail of the agent."
+        },
+        {
+          "name": "osTypes",
+          "title": "OS Types",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these operating systems.",
+          "tooltip": "(Optional) Only these operating systems.",
+          "options": [
+            "Windows",
+            "MacOS",
+            "Linux",
+            "Windows Legacy"
+          ]
+        },
+        {
+          "name": "networkStatuses",
+          "title": "Network Statuses",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+          "tooltip": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+          "options": [
+            "Connected",
+            "Connecting",
+            "Disconnected",
+            "Disconnecting"
+          ]
+        },
+        {
+          "name": "agentVersions",
+          "title": "Agent Versions",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Exact agent versions, separated by commas.",
+          "tooltip": "(Optional) Exact agent versions, separated by commas."
+        },
+        {
+          "name": "isActive",
+          "title": "Online",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Whether the agent is connected to the console now. Any does not filter.",
+          "tooltip": "Whether the agent is connected to the console now. Any does not filter.",
+          "options": [
+            "Any",
+            "Yes",
+            "No"
+          ],
+          "value": "Any"
+        },
+        {
+          "name": "infected",
+          "title": "Infected",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Whether the agent has an active threat. Any does not filter.",
+          "tooltip": "Whether the agent has an active threat. Any does not filter.",
+          "options": [
+            "Any",
+            "Yes",
+            "No"
+          ],
+          "value": "Any"
+        },
+        {
+          "name": "isDecommissioned",
+          "title": "Decommissioned",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Whether the agent is decommissioned. Any does not filter.",
+          "tooltip": "Whether the agent is decommissioned. Any does not filter.",
+          "options": [
+            "Any",
+            "Yes",
+            "No"
+          ],
+          "value": "Any"
+        },
+        {
+          "name": "lastLoggedInUserName__contains",
+          "title": "Last User Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the name of the last user.",
+          "tooltip": "(Optional) Part of the name of the last user."
+        },
+        {
+          "name": "networkInterfaceInet__contains",
+          "title": "Local IP Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A local IP address, or its first part.",
+          "tooltip": "(Optional) A local IP address, or its first part."
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example computerName.",
+          "tooltip": "(Optional) A field to sort by, for example computerName."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "accountId": "",
+            "accountName": "",
+            "activeDirectory": {
+              "computerDistinguishedName": "",
+              "computerMemberOf": [],
+              "lastUserDistinguishedName": "",
+              "lastUserMemberOf": []
+            },
+            "activeThreats": "",
+            "agentVersion": "",
+            "allowRemoteShell": "",
+            "appsVulnerabilityStatus": "",
+            "cloudProviders": {},
+            "computerName": "",
+            "consoleMigrationStatus": "",
+            "coreCount": "",
+            "cpuCount": "",
+            "cpuId": "",
+            "createdAt": "",
+            "detectionState": "",
+            "domain": "",
+            "encryptedApplications": "",
+            "externalId": "",
+            "externalIp": "",
+            "firewallEnabled": "",
+            "firstFullModeTime": "",
+            "groupId": "",
+            "groupIp": "",
+            "groupName": "",
+            "id": "",
+            "inRemoteShellSession": "",
+            "infected": "",
+            "installerType": "",
+            "isActive": "",
+            "isDecommissioned": "",
+            "isPendingUninstall": "",
+            "isUninstalled": "",
+            "isUpToDate": "",
+            "lastActiveDate": "",
+            "lastIpToMgmt": "",
+            "lastLoggedInUserName": "",
+            "licenseKey": "",
+            "locationEnabled": "",
+            "locationType": "",
+            "locations": [],
+            "machineType": "",
+            "mitigationMode": "",
+            "mitigationModeSuspicious": "",
+            "modelName": "",
+            "networkInterfaces": [
+              {
+                "gatewayIp": "",
+                "gatewayMacAddress": "",
+                "id": "",
+                "inet": [
+                  ""
+                ],
+                "inet6": [],
+                "name": "",
+                "physical": ""
+              }
+            ],
+            "networkQuarantineEnabled": "",
+            "networkStatus": "",
+            "operationalState": "",
+            "operationalStateExpiration": "",
+            "osArch": "",
+            "osName": "",
+            "osRevision": "",
+            "osStartTime": "",
+            "osType": "",
+            "osUsername": "",
+            "rangerStatus": "",
+            "rangerVersion": "",
+            "registeredAt": "",
+            "remoteProfilingState": "",
+            "remoteProfilingStateExpiration": "",
+            "scanAbortedAt": "",
+            "scanFinishedAt": "",
+            "scanStartedAt": "",
+            "scanStatus": "",
+            "serialNumber": "",
+            "siteId": "",
+            "siteName": "",
+            "storageName": "",
+            "storageType": "",
+            "tags": {
+              "sentinelone": []
+            },
+            "threatRebootRequired": "",
+            "totalMemory": "",
+            "updatedAt": "",
+            "userActionsNeeded": [],
+            "uuid": ""
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        }
+      }
+    },
+    {
+      "operation": "get_agent_count",
+      "title": "Get Agent Count",
+      "description": "Returns how many agents match.",
+      "annotation": "get_agent_count",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "computerName__like",
+          "title": "Computer Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the computer name.",
+          "tooltip": "(Optional) Part of the computer name."
+        },
+        {
+          "name": "query",
+          "title": "Search Text",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Text to find in any detail of the agent.",
+          "tooltip": "(Optional) Text to find in any detail of the agent."
+        },
+        {
+          "name": "osTypes",
+          "title": "OS Types",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these operating systems.",
+          "tooltip": "(Optional) Only these operating systems.",
+          "options": [
+            "Windows",
+            "MacOS",
+            "Linux",
+            "Windows Legacy"
+          ]
+        },
+        {
+          "name": "networkStatuses",
+          "title": "Network Statuses",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+          "tooltip": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+          "options": [
+            "Connected",
+            "Connecting",
+            "Disconnected",
+            "Disconnecting"
+          ]
+        },
+        {
+          "name": "agentVersions",
+          "title": "Agent Versions",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Exact agent versions, separated by commas.",
+          "tooltip": "(Optional) Exact agent versions, separated by commas."
+        },
+        {
+          "name": "isActive",
+          "title": "Online",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Whether the agent is connected to the console now. Any does not filter.",
+          "tooltip": "Whether the agent is connected to the console now. Any does not filter.",
+          "options": [
+            "Any",
+            "Yes",
+            "No"
+          ],
+          "value": "Any"
+        },
+        {
+          "name": "infected",
+          "title": "Infected",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Whether the agent has an active threat. Any does not filter.",
+          "tooltip": "Whether the agent has an active threat. Any does not filter.",
+          "options": [
+            "Any",
+            "Yes",
+            "No"
+          ],
+          "value": "Any"
+        },
+        {
+          "name": "isDecommissioned",
+          "title": "Decommissioned",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Whether the agent is decommissioned. Any does not filter.",
+          "tooltip": "Whether the agent is decommissioned. Any does not filter.",
+          "options": [
+            "Any",
+            "Yes",
+            "No"
+          ],
+          "value": "Any"
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "total": ""
+      }
+    },
+    {
+      "operation": "get_agent_application",
+      "title": "Get Agent Applications",
+      "description": "Returns the applications installed on agents.",
+      "annotation": "get_agent_application",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "ids",
+          "title": "Agent IDs",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One or more agent IDs, separated by commas. Get Agents returns them.",
+          "tooltip": "One or more agent IDs, separated by commas. Get Agents returns them."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "",
+          "publisher": "",
+          "version": "",
+          "size": "",
+          "installedDate": ""
+        }
+      ]
+    },
+    {
+      "operation": "get_agent_passphrase",
+      "title": "Get Agent Passphrase",
+      "description": "Returns the passphrase that local agent commands ask for. The answer is a secret, so keep it out of comments and logs.",
+      "annotation": "get_agent_passphrase",
+      "category": "miscellaneous",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "ids",
+          "title": "Agent IDs",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One or more agent IDs, separated by commas. Get Agents returns them.",
+          "tooltip": "One or more agent IDs, separated by commas. Get Agents returns them."
+        }
+      ],
+      "output_schema": {}
+    },
+    {
+      "operation": "agent_action",
+      "title": "Agent Action",
+      "description": "Isolates, restarts, shuts down, uninstalls or decommissions agents. It only accepts agent IDs, never a filter.",
+      "annotation": "agent_action",
+      "category": "containment",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "action",
+          "title": "Action",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "What to do.",
+          "tooltip": "What to do.",
+          "options": [
+            "Isolate Agent Network",
+            "Restart Agent",
+            "Shutdown Agent",
+            "Uninstall Agent",
+            "Decommission Agent"
+          ],
+          "value": "Isolate Agent Network"
+        },
+        {
+          "name": "ids",
+          "title": "Agent IDs",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "One or more agent IDs, separated by commas. Get Agents returns them.",
+          "tooltip": "One or more agent IDs, separated by commas. Get Agents returns them."
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "reconnect_agent",
+      "title": "Reconnect Agent",
+      "description": "Ends the network isolation of agents.",
+      "annotation": "reconnect_agent",
+      "category": "remediation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "target",
+          "title": "Target",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Which agents to reconnect. A field that is left empty never means every agent.",
+          "tooltip": "Which agents to reconnect. A field that is left empty never means every agent.",
+          "options": [
+            "Agent IDs",
+            "Agents That Match",
+            "Every Agent in a Scope"
+          ],
+          "value": "Agent IDs",
+          "onchange": {
+            "Agent IDs": [
+              {
+                "name": "ids",
+                "title": "Agent IDs",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "One or more agent IDs, separated by commas. Get Agents returns them.",
+                "tooltip": "One or more agent IDs, separated by commas. Get Agents returns them."
+              }
+            ],
+            "Agents That Match": [
+              {
+                "name": "computerName__like",
+                "title": "Computer Name Contains",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Part of the computer name.",
+                "tooltip": "(Optional) Part of the computer name."
+              },
+              {
+                "name": "query",
+                "title": "Search Text",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Text to find in any detail of the agent.",
+                "tooltip": "(Optional) Text to find in any detail of the agent."
+              },
+              {
+                "name": "osTypes",
+                "title": "OS Types",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only these operating systems.",
+                "tooltip": "(Optional) Only these operating systems.",
+                "options": [
+                  "Windows",
+                  "MacOS",
+                  "Linux",
+                  "Windows Legacy"
+                ]
+              },
+              {
+                "name": "networkStatuses",
+                "title": "Network Statuses",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "tooltip": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "options": [
+                  "Connected",
+                  "Connecting",
+                  "Disconnected",
+                  "Disconnecting"
+                ]
+              },
+              {
+                "name": "agentVersions",
+                "title": "Agent Versions",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Exact agent versions, separated by commas.",
+                "tooltip": "(Optional) Exact agent versions, separated by commas."
+              },
+              {
+                "name": "isActive",
+                "title": "Online",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is connected to the console now. Any does not filter.",
+                "tooltip": "Whether the agent is connected to the console now. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "infected",
+                "title": "Infected",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent has an active threat. Any does not filter.",
+                "tooltip": "Whether the agent has an active threat. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "isDecommissioned",
+                "title": "Decommissioned",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is decommissioned. Any does not filter.",
+                "tooltip": "Whether the agent is decommissioned. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ],
+            "Every Agent in a Scope": [
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ]
+          }
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "initiate_agent_scan",
+      "title": "Initiate Agent Scan",
+      "description": "Starts a full disk scan.",
+      "annotation": "initiate_agent_scan",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "target",
+          "title": "Target",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Which agents to scan. A field that is left empty never means every agent.",
+          "tooltip": "Which agents to scan. A field that is left empty never means every agent.",
+          "options": [
+            "Agent IDs",
+            "Agents That Match",
+            "Every Agent in a Scope"
+          ],
+          "value": "Agent IDs",
+          "onchange": {
+            "Agent IDs": [
+              {
+                "name": "ids",
+                "title": "Agent IDs",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "One or more agent IDs, separated by commas. Get Agents returns them.",
+                "tooltip": "One or more agent IDs, separated by commas. Get Agents returns them."
+              }
+            ],
+            "Agents That Match": [
+              {
+                "name": "computerName__like",
+                "title": "Computer Name Contains",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Part of the computer name.",
+                "tooltip": "(Optional) Part of the computer name."
+              },
+              {
+                "name": "query",
+                "title": "Search Text",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Text to find in any detail of the agent.",
+                "tooltip": "(Optional) Text to find in any detail of the agent."
+              },
+              {
+                "name": "osTypes",
+                "title": "OS Types",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only these operating systems.",
+                "tooltip": "(Optional) Only these operating systems.",
+                "options": [
+                  "Windows",
+                  "MacOS",
+                  "Linux",
+                  "Windows Legacy"
+                ]
+              },
+              {
+                "name": "networkStatuses",
+                "title": "Network Statuses",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "tooltip": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "options": [
+                  "Connected",
+                  "Connecting",
+                  "Disconnected",
+                  "Disconnecting"
+                ]
+              },
+              {
+                "name": "agentVersions",
+                "title": "Agent Versions",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Exact agent versions, separated by commas.",
+                "tooltip": "(Optional) Exact agent versions, separated by commas."
+              },
+              {
+                "name": "isActive",
+                "title": "Online",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is connected to the console now. Any does not filter.",
+                "tooltip": "Whether the agent is connected to the console now. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "infected",
+                "title": "Infected",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent has an active threat. Any does not filter.",
+                "tooltip": "Whether the agent has an active threat. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "isDecommissioned",
+                "title": "Decommissioned",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is decommissioned. Any does not filter.",
+                "tooltip": "Whether the agent is decommissioned. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ],
+            "Every Agent in a Scope": [
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ]
+          }
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "abort_agent_scan",
+      "title": "Abort Agent Scan",
+      "description": "Stops a running full disk scan.",
+      "annotation": "abort_agent_scan",
+      "category": "miscellaneous",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "target",
+          "title": "Target",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Which agents to stop scanning. A field that is left empty never means every agent.",
+          "tooltip": "Which agents to stop scanning. A field that is left empty never means every agent.",
+          "options": [
+            "Agent IDs",
+            "Agents That Match",
+            "Every Agent in a Scope"
+          ],
+          "value": "Agent IDs",
+          "onchange": {
+            "Agent IDs": [
+              {
+                "name": "ids",
+                "title": "Agent IDs",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "One or more agent IDs, separated by commas. Get Agents returns them.",
+                "tooltip": "One or more agent IDs, separated by commas. Get Agents returns them."
+              }
+            ],
+            "Agents That Match": [
+              {
+                "name": "computerName__like",
+                "title": "Computer Name Contains",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Part of the computer name.",
+                "tooltip": "(Optional) Part of the computer name."
+              },
+              {
+                "name": "query",
+                "title": "Search Text",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Text to find in any detail of the agent.",
+                "tooltip": "(Optional) Text to find in any detail of the agent."
+              },
+              {
+                "name": "osTypes",
+                "title": "OS Types",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only these operating systems.",
+                "tooltip": "(Optional) Only these operating systems.",
+                "options": [
+                  "Windows",
+                  "MacOS",
+                  "Linux",
+                  "Windows Legacy"
+                ]
+              },
+              {
+                "name": "networkStatuses",
+                "title": "Network Statuses",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "tooltip": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "options": [
+                  "Connected",
+                  "Connecting",
+                  "Disconnected",
+                  "Disconnecting"
+                ]
+              },
+              {
+                "name": "agentVersions",
+                "title": "Agent Versions",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Exact agent versions, separated by commas.",
+                "tooltip": "(Optional) Exact agent versions, separated by commas."
+              },
+              {
+                "name": "isActive",
+                "title": "Online",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is connected to the console now. Any does not filter.",
+                "tooltip": "Whether the agent is connected to the console now. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "infected",
+                "title": "Infected",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent has an active threat. Any does not filter.",
+                "tooltip": "Whether the agent has an active threat. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "isDecommissioned",
+                "title": "Decommissioned",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is decommissioned. Any does not filter.",
+                "tooltip": "Whether the agent is decommissioned. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ],
+            "Every Agent in a Scope": [
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ]
+          }
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "broadcast_message_to_agent",
+      "title": "Broadcast Message to Agents",
+      "description": "Shows a message to the people at the computers. Windows and macOS only.",
+      "annotation": "broadcast_message_to_agent",
+      "category": "miscellaneous",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "message",
+          "title": "Message",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Up to 140 characters.",
+          "tooltip": "Up to 140 characters."
+        },
+        {
+          "name": "target",
+          "title": "Target",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Which agents to write to. A field that is left empty never means every agent.",
+          "tooltip": "Which agents to write to. A field that is left empty never means every agent.",
+          "options": [
+            "Agent IDs",
+            "Agents That Match",
+            "Every Agent in a Scope"
+          ],
+          "value": "Agent IDs",
+          "onchange": {
+            "Agent IDs": [
+              {
+                "name": "ids",
+                "title": "Agent IDs",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "One or more agent IDs, separated by commas. Get Agents returns them.",
+                "tooltip": "One or more agent IDs, separated by commas. Get Agents returns them."
+              }
+            ],
+            "Agents That Match": [
+              {
+                "name": "computerName__like",
+                "title": "Computer Name Contains",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Part of the computer name.",
+                "tooltip": "(Optional) Part of the computer name."
+              },
+              {
+                "name": "query",
+                "title": "Search Text",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Text to find in any detail of the agent.",
+                "tooltip": "(Optional) Text to find in any detail of the agent."
+              },
+              {
+                "name": "osTypes",
+                "title": "OS Types",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only these operating systems.",
+                "tooltip": "(Optional) Only these operating systems.",
+                "options": [
+                  "Windows",
+                  "MacOS",
+                  "Linux",
+                  "Windows Legacy"
+                ]
+              },
+              {
+                "name": "networkStatuses",
+                "title": "Network Statuses",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "tooltip": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "options": [
+                  "Connected",
+                  "Connecting",
+                  "Disconnected",
+                  "Disconnecting"
+                ]
+              },
+              {
+                "name": "agentVersions",
+                "title": "Agent Versions",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Exact agent versions, separated by commas.",
+                "tooltip": "(Optional) Exact agent versions, separated by commas."
+              },
+              {
+                "name": "isActive",
+                "title": "Online",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is connected to the console now. Any does not filter.",
+                "tooltip": "Whether the agent is connected to the console now. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "infected",
+                "title": "Infected",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent has an active threat. Any does not filter.",
+                "tooltip": "Whether the agent has an active threat. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "isDecommissioned",
+                "title": "Decommissioned",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is decommissioned. Any does not filter.",
+                "tooltip": "Whether the agent is decommissioned. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ],
+            "Every Agent in a Scope": [
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ]
+          }
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "fetch_agent_logs",
+      "title": "Fetch Agent Logs",
+      "description": "Asks agents to upload their logs to the SentinelOne console.",
+      "annotation": "fetch_agent_logs",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "target",
+          "title": "Target",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Which agents to collect logs from. A field that is left empty never means every agent.",
+          "tooltip": "Which agents to collect logs from. A field that is left empty never means every agent.",
+          "options": [
+            "Agent IDs",
+            "Agents That Match",
+            "Every Agent in a Scope"
+          ],
+          "value": "Agent IDs",
+          "onchange": {
+            "Agent IDs": [
+              {
+                "name": "ids",
+                "title": "Agent IDs",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "One or more agent IDs, separated by commas. Get Agents returns them.",
+                "tooltip": "One or more agent IDs, separated by commas. Get Agents returns them."
+              }
+            ],
+            "Agents That Match": [
+              {
+                "name": "computerName__like",
+                "title": "Computer Name Contains",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Part of the computer name.",
+                "tooltip": "(Optional) Part of the computer name."
+              },
+              {
+                "name": "query",
+                "title": "Search Text",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Text to find in any detail of the agent.",
+                "tooltip": "(Optional) Text to find in any detail of the agent."
+              },
+              {
+                "name": "osTypes",
+                "title": "OS Types",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only these operating systems.",
+                "tooltip": "(Optional) Only these operating systems.",
+                "options": [
+                  "Windows",
+                  "MacOS",
+                  "Linux",
+                  "Windows Legacy"
+                ]
+              },
+              {
+                "name": "networkStatuses",
+                "title": "Network Statuses",
+                "type": "multiselect",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "tooltip": "(Optional) Only agents in these states. An isolated agent is Disconnected.",
+                "options": [
+                  "Connected",
+                  "Connecting",
+                  "Disconnected",
+                  "Disconnecting"
+                ]
+              },
+              {
+                "name": "agentVersions",
+                "title": "Agent Versions",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Exact agent versions, separated by commas.",
+                "tooltip": "(Optional) Exact agent versions, separated by commas."
+              },
+              {
+                "name": "isActive",
+                "title": "Online",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is connected to the console now. Any does not filter.",
+                "tooltip": "Whether the agent is connected to the console now. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "infected",
+                "title": "Infected",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent has an active threat. Any does not filter.",
+                "tooltip": "Whether the agent has an active threat. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "isDecommissioned",
+                "title": "Decommissioned",
+                "type": "select",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Whether the agent is decommissioned. Any does not filter.",
+                "tooltip": "Whether the agent is decommissioned. Any does not filter.",
+                "options": [
+                  "Any",
+                  "Yes",
+                  "No"
+                ],
+                "value": "Any"
+              },
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ],
+            "Every Agent in a Scope": [
+              {
+                "name": "accountIds",
+                "title": "Account IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Account IDs, separated by commas.",
+                "tooltip": "(Optional) Account IDs, separated by commas."
+              },
+              {
+                "name": "siteIds",
+                "title": "Site IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Site IDs, separated by commas.",
+                "tooltip": "(Optional) Site IDs, separated by commas."
+              },
+              {
+                "name": "groupIds",
+                "title": "Group IDs",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) Group IDs, separated by commas.",
+                "tooltip": "(Optional) Group IDs, separated by commas."
+              }
+            ]
+          }
+        },
+        {
+          "name": "agentLogs",
+          "title": "Agent Logs",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Logs of the agent, which only SentinelOne support can read.",
+          "tooltip": "Logs of the agent, which only SentinelOne support can read.",
+          "value": true
+        },
+        {
+          "name": "customerFacingLogs",
+          "title": "Endpoint Logs",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Readable logs of the computer. Windows only.",
+          "tooltip": "Readable logs of the computer. Windows only.",
+          "value": true
+        },
+        {
+          "name": "platformLogs",
+          "title": "Platform Logs",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Logs of the operating system.",
+          "tooltip": "Logs of the operating system.",
+          "value": false
+        }
+      ],
+      "output_schema": {
+        "affected": ""
+      }
+    },
+    {
+      "operation": "get_applications",
+      "title": "Get Applications",
+      "description": "Returns the applications found on your computers, by name and vendor.",
+      "annotation": "get_applications",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "name__contains",
+          "title": "Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the application name.",
+          "tooltip": "(Optional) Part of the application name."
+        },
+        {
+          "name": "vendor__contains",
+          "title": "Vendor Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the vendor name.",
+          "tooltip": "(Optional) Part of the vendor name."
+        },
+        {
+          "name": "endpointName__contains",
+          "title": "Computer Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of a computer name.",
+          "tooltip": "(Optional) Part of a computer name."
+        },
+        {
+          "name": "osTypes",
+          "title": "OS Types",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these operating systems.",
+          "tooltip": "(Optional) Only these operating systems.",
+          "options": [
+            "Windows",
+            "MacOS",
+            "Linux",
+            "Windows Legacy"
+          ]
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example endpointsCount.",
+          "tooltip": "(Optional) A field to sort by, for example endpointsCount."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "applicationName": "",
+            "applicationVendor": "",
+            "applicationVersionsCount": "",
+            "endpointsCount": ""
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        }
+      }
+    },
+    {
+      "operation": "get_cve",
+      "title": "Get CVEs",
+      "description": "Returns the vulnerabilities found on your computers.",
+      "annotation": "get_cve",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "cveId__contains",
+          "title": "CVE IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) CVE IDs, separated by commas.",
+          "tooltip": "(Optional) CVE IDs, separated by commas."
+        },
+        {
+          "name": "application__contains",
+          "title": "Application Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the application name.",
+          "tooltip": "(Optional) Part of the application name."
+        },
+        {
+          "name": "endpointName__contains",
+          "title": "Computer Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of a computer name.",
+          "tooltip": "(Optional) Part of a computer name."
+        },
+        {
+          "name": "severities",
+          "title": "Severities",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these severities.",
+          "tooltip": "(Optional) Only these severities.",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low"
+          ]
+        },
+        {
+          "name": "osTypes",
+          "title": "OS Types",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these operating systems.",
+          "tooltip": "(Optional) Only these operating systems.",
+          "options": [
+            "Windows",
+            "MacOS",
+            "Linux",
+            "Windows Legacy"
+          ]
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example detectionDate.",
+          "tooltip": "(Optional) A field to sort by, for example detectionDate."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "id": "",
+            "endpointId": "",
+            "endpointName": "",
+            "applicationId": "",
+            "application": "",
+            "applicationName": "",
+            "applicationVendor": "",
+            "cveId": "",
+            "severity": "",
+            "baseScore": "",
+            "mitigationStatus": "",
+            "detectionDate": ""
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        }
+      }
+    },
+    {
+      "operation": "get_application_cve",
+      "title": "Get Application CVEs",
+      "description": "Returns the vulnerabilities of one application.",
+      "annotation": "get_application_cve",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "agent_application_id",
+          "title": "Application ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the application.",
+          "tooltip": "The ID of the application."
+        },
+        {
+          "name": "severities",
+          "title": "Severities",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these severities.",
+          "tooltip": "(Optional) Only these severities.",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low"
+          ]
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example publishedDate.",
+          "tooltip": "(Optional) A field to sort by, for example publishedDate."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "cveId": "",
+            "severity": "",
+            "baseScore": "",
+            "applicationId": ""
+          }
+        ],
+        "pagination": {
+          "nextCursor": "",
+          "totalItems": ""
+        }
+      }
+    },
+    {
+      "operation": "export_applications_risk",
+      "title": "Export Application Risks",
+      "description": "Saves the vulnerabilities as a CSV file in Attachments.",
+      "annotation": "export_applications_risk",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "application__contains",
+          "title": "Application Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the application name.",
+          "tooltip": "(Optional) Part of the application name."
+        },
+        {
+          "name": "endpointName__contains",
+          "title": "Computer Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of a computer name.",
+          "tooltip": "(Optional) Part of a computer name."
+        },
+        {
+          "name": "severities",
+          "title": "Severities",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these severities.",
+          "tooltip": "(Optional) Only these severities.",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low"
+          ]
+        },
+        {
+          "name": "osTypes",
+          "title": "OS Types",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these operating systems.",
+          "tooltip": "(Optional) Only these operating systems.",
+          "options": [
+            "Windows",
+            "MacOS",
+            "Linux",
+            "Windows Legacy"
+          ]
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {}
+    },
+    {
+      "operation": "get_alerts",
+      "title": "Get Custom Rule Alerts",
+      "description": "Returns the alerts of your own detection rules. Alerts of the newer unified alerts view are not included.",
+      "annotation": "get_alerts",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "ids",
+          "title": "Alert IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only these alerts.",
+          "tooltip": "(Optional) Only these alerts."
+        },
+        {
+          "name": "createdAt__gt",
+          "title": "Created After",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only what was created after this time.",
+          "tooltip": "(Optional) Only what was created after this time."
+        },
+        {
+          "name": "createdAt__lt",
+          "title": "Created Before",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only what was created before this time.",
+          "tooltip": "(Optional) Only what was created before this time."
+        },
+        {
+          "name": "ruleName__contains",
+          "title": "Rule Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of the rule name.",
+          "tooltip": "(Optional) Part of the rule name."
+        },
+        {
+          "name": "origAgentName__contains",
+          "title": "Computer Name Contains",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Part of a computer name.",
+          "tooltip": "(Optional) Part of a computer name."
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Account IDs, separated by commas.",
+          "tooltip": "(Optional) Account IDs, separated by commas."
+        },
+        {
+          "name": "siteIds",
+          "title": "Site IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Site IDs, separated by commas.",
+          "tooltip": "(Optional) Site IDs, separated by commas."
+        },
+        {
+          "name": "groupIds",
+          "title": "Group IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Group IDs, separated by commas.",
+          "tooltip": "(Optional) Group IDs, separated by commas."
+        },
+        {
+          "name": "fetch_all",
+          "title": "Fetch All Pages",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "true returns every match, false returns one page.",
+          "tooltip": "true returns every match, false returns one page.",
+          "options": [
+            "false",
+            "true"
+          ],
+          "value": "false",
+          "onchange": {
+            "false": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many to return, 1 to 1000.",
+                "tooltip": "How many to return, 1 to 1000.",
+                "value": 50
+              },
+              {
+                "name": "cursor",
+                "title": "Cursor",
+                "type": "text",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "(Optional) nextCursor of an earlier answer, to go on where it stopped.",
+                "tooltip": "(Optional) nextCursor of an earlier answer, to go on where it stopped."
+              }
+            ],
+            "true": [
+              {
+                "name": "max_records",
+                "title": "Maximum Records",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Stops here. The answer then says truncated: true.",
+                "tooltip": "Stops here. The answer then says truncated: true.",
+                "value": 10000
+              }
+            ]
+          }
+        },
+        {
+          "name": "sortBy",
+          "title": "Sort By",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A field to sort by, for example createdAt.",
+          "tooltip": "(Optional) A field to sort by, for example createdAt."
+        },
+        {
+          "name": "sortOrder",
+          "title": "Sort Order",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) The order of the results.",
+          "tooltip": "(Optional) The order of the results.",
+          "options": [
+            "Ascending",
+            "Descending"
+          ],
+          "value": ""
+        },
+        {
+          "name": "additional_fields",
+          "title": "Additional Fields",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) More filters of the SentinelOne API, as a JSON object.",
+          "tooltip": "(Optional) More filters of the SentinelOne API, as a JSON object."
+        }
+      ],
+      "output_schema": {}
+    },
+    {
+      "operation": "run_query",
+      "title": "Run Query",
+      "description": "Searches the events of your computers and returns the result in one step. Replaces the Deep Visibility actions, whose API SentinelOne turns off on 15 February 2027.",
+      "annotation": "run_query",
+      "category": "investigation",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "query_type",
+          "title": "Query Type",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "PowerQuery returns a table and can count and group. Event Search returns whole events.",
+          "tooltip": "PowerQuery returns a table and can count and group. Event Search returns whole events.",
+          "options": [
+            "PowerQuery",
+            "Event Search"
+          ],
+          "value": "PowerQuery",
+          "onchange": {
+            "PowerQuery": [],
+            "Event Search": [
+              {
+                "name": "limit",
+                "title": "Limit",
+                "type": "integer",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "How many events to return, 1 to 5000.",
+                "tooltip": "How many events to return, 1 to 5000.",
+                "value": 1000
+              }
+            ]
+          }
+        },
+        {
+          "name": "query",
+          "title": "Query",
+          "type": "textarea",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "For example: dataSource.name='SentinelOne' event.type='Process Creation' tgt.process.image.sha1='<sha1>' | group count() by endpoint.name. Event Search takes only the part before the first |.",
+          "tooltip": "For example: dataSource.name='SentinelOne' event.type='Process Creation' tgt.process.image.sha1='<sha1>' | group count() by endpoint.name. Event Search takes only the part before the first |."
+        },
+        {
+          "name": "hours",
+          "title": "Hours Back",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "How far to look back when From is empty.",
+          "tooltip": "How far to look back when From is empty.",
+          "value": 24
+        },
+        {
+          "name": "fromDate",
+          "title": "From",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Start of the search.",
+          "tooltip": "(Optional) Start of the search."
+        },
+        {
+          "name": "toDate",
+          "title": "To",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) End of the search. Empty: now.",
+          "tooltip": "(Optional) End of the search. Empty: now."
+        },
+        {
+          "name": "accountIds",
+          "title": "Account IDs",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "The accounts to search. Required unless Every Account is selected.",
+          "tooltip": "The accounts to search. Required unless Every Account is selected."
+        },
+        {
+          "name": "tenant",
+          "title": "Every Account",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Search every account the API token can reach.",
+          "tooltip": "Search every account the API token can reach.",
+          "value": false
+        },
+        {
+          "name": "max_wait",
+          "title": "Maximum Wait",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Seconds to wait for the result, 5 to 300.",
+          "tooltip": "Seconds to wait for the result, 5 to 300.",
+          "value": 120
+        }
+      ],
+      "output_schema": {
+        "data": [
+          {
+            "timestamp": "",
+            "values": {
+              "event.time": "",
+              "event.type": "",
+              "endpoint.name": "",
+              "src.process.user": "",
+              "src.process.name": "",
+              "tgt.process.cmdline": "",
+              "tgt.file.path": "",
+              "tgt.file.sha1": ""
+            }
+          }
+        ],
+        "count": "",
+        "matchCount": "",
+        "startTime": "",
+        "endTime": "",
+        "truncated": ""
+      }
+    },
+    {
+      "operation": "custom_endpoint",
+      "title": "Execute an API Request",
+      "description": "Calls any other part of the SentinelOne API with the token of this configuration.",
+      "annotation": "custom_endpoint",
+      "category": "miscellaneous",
+      "enabled": true,
+      "parameters": [
+        {
+          "name": "method",
+          "title": "Method",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The HTTP method.",
+          "tooltip": "The HTTP method.",
+          "options": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "value": "GET"
+        },
+        {
+          "name": "endpoint",
+          "title": "Endpoint",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The path, for example /web/api/v2.1/sites. Another server is refused.",
+          "tooltip": "The path, for example /web/api/v2.1/sites. Another server is refused.",
+          "placeholder": "/web/api/v2.1/sites"
+        },
+        {
+          "name": "query_params",
+          "title": "Query Parameters",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A JSON object.",
+          "tooltip": "(Optional) A JSON object."
+        },
+        {
+          "name": "body",
+          "title": "Body",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) A JSON object.",
+          "tooltip": "(Optional) A JSON object."
+        }
+      ],
+      "output_schema": {}
+    }
+  ]
+}

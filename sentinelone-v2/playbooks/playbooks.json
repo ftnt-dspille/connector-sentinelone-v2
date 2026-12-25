@@ -1,0 +1,3993 @@
+{
+  "type": "workflow_collections",
+  "macros": [],
+  "exported_tags": [],
+  "data": [
+    {
+      "@type": "WorkflowCollection",
+      "name": "Sample - SentinelOne v2 - 1.0.3",
+      "description": "Sample playbooks of the SentinelOne v2 connector.",
+      "visible": true,
+      "image": null,
+      "uuid": "5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+      "recordTags": [],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": "Investigate: Explain a Threat",
+          "aliasName": null,
+          "tag": "#SentinelOne v2",
+          "recordTags": [],
+          "description": "Reads a threat, what it did, what happened to it since, whether its file is known, and which other computers have the file. Writes the result as a note on the threat.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/4a9328df-3c61-50a4-848e-250c5c418f91",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "threat_id",
+                    "label": "SentinelOne threat ID",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Investigate: Explain a Threat",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "ab71e15e-4800-52d0-a503-fe983919d03c",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "threat_id": "{{vars.request.data[\"threat_id\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "4a9328df-3c61-50a4-848e-250c5c418f91"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Threat",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "list_all_threats",
+                "params": {
+                  "additional_fields": {
+                    "ids": "{{ vars.input.params.threat_id | string | trim }}"
+                  },
+                  "limit": 1
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7512566f-816e-5b5a-9534-055242508611"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Threat Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "threat exists",
+                    "condition": "{{ vars.steps.Get_Threat.data.data | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/bd6234ea-727b-5ad8-881e-9b385dc224b8",
+                    "step_name": "Get Events"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/48545d48-5c35-5acc-b3dc-9debf08937a7",
+                    "step_name": "No Such Threat"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "75200b45-0c05-5a61-bb21-b38b1740ec3d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Events",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_threat_events",
+                "params": {
+                  "threat_id": "{{ vars.input.params.threat_id | string | trim }}",
+                  "fetch_all": "true",
+                  "max_records": 1000
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "bd6234ea-727b-5ad8-881e-9b385dc224b8"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Timeline",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_threat_timeline",
+                "params": {
+                  "id": "{{ vars.input.params.threat_id | string | trim }}",
+                  "sortOrder": "Ascending",
+                  "limit": 100
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7f300e4d-c63b-5b83-a525-253f5cc6c54a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Check File",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_hash_details",
+                "params": {
+                  "hash_id": "{{ vars.steps.Get_Threat.data.data[0].threatInfo.sha1 }}"
+                },
+                "ignore_errors": true,
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "2b332a5f-c247-566a-a1d4-0bcfdb70b198"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Same File",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "list_all_threats",
+                "params": {
+                  "contentHashes": "{{ vars.steps.Get_Threat.data.data[0].threatInfo.sha1 }}",
+                  "fetch_all": "true",
+                  "max_records": 1000
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "77a8b96e-ccc6-55f8-8621-9c7b19edb1c2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Notes",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_threat_notes",
+                "params": {
+                  "id": "{{ vars.input.params.threat_id | string | trim }}",
+                  "limit": 100
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "43f31bfe-e1f2-569c-8425-a684db1d6c49"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Explained",
+              "description": null,
+              "arguments": {
+                "summary": "{{ vars.steps.Get_Threat.data.data[0].threatInfo.threatName }} on {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}: {{ vars.steps.Get_Events.data.data | length }} events and {{ vars.steps.Get_Timeline.data.data | length }} timeline entries. SentinelOne rates the file {{ vars.steps.Check_File.data.verdict | default('unknown', true) }} and has {{ vars.steps.Find_Same_File.data.data | length }} threats with it. Mitigation: {{ vars.steps.Get_Threat.data.data[0].threatInfo.mitigationStatus }}. The threat had {{ vars.steps.Get_Notes.data.data | length }} notes."
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "08421ba8-ca1f-5aaf-bab6-016d25fb8df4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Write Note",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "add_note_to_a_threat",
+                "params": {
+                  "threatID": "{{ vars.input.params.threat_id | string | trim }}",
+                  "note": "{{ vars.summary }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f5dec6d4-f6ea-536b-9a58-9869ceb4f773"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Such Threat",
+              "description": null,
+              "arguments": {
+                "summary": "SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "48545d48-5c35-5acc-b3dc-9debf08937a7"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get Threat",
+              "targetStep": "/api/3/workflow_steps/7512566f-816e-5b5a-9534-055242508611",
+              "sourceStep": "/api/3/workflow_steps/4a9328df-3c61-50a4-848e-250c5c418f91",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f9e07b5b-3b4c-5a75-92ed-61388eabc17e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Threat -> Threat Found",
+              "targetStep": "/api/3/workflow_steps/75200b45-0c05-5a61-bb21-b38b1740ec3d",
+              "sourceStep": "/api/3/workflow_steps/7512566f-816e-5b5a-9534-055242508611",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "3aa85139-82b0-5961-a3ce-c0db2f73c093"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> Get Events",
+              "targetStep": "/api/3/workflow_steps/bd6234ea-727b-5ad8-881e-9b385dc224b8",
+              "sourceStep": "/api/3/workflow_steps/75200b45-0c05-5a61-bb21-b38b1740ec3d",
+              "label": "threat exists",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0f3d1a40-bcc0-586e-9333-fa57e4b4fb03"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> No Such Threat",
+              "targetStep": "/api/3/workflow_steps/48545d48-5c35-5acc-b3dc-9debf08937a7",
+              "sourceStep": "/api/3/workflow_steps/75200b45-0c05-5a61-bb21-b38b1740ec3d",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "342fee24-fbc0-548b-897a-d62c8be3f261"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Events -> Get Timeline",
+              "targetStep": "/api/3/workflow_steps/7f300e4d-c63b-5b83-a525-253f5cc6c54a",
+              "sourceStep": "/api/3/workflow_steps/bd6234ea-727b-5ad8-881e-9b385dc224b8",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a94b5769-039a-54a3-887f-e3bdf296a177"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Timeline -> Check File",
+              "targetStep": "/api/3/workflow_steps/2b332a5f-c247-566a-a1d4-0bcfdb70b198",
+              "sourceStep": "/api/3/workflow_steps/7f300e4d-c63b-5b83-a525-253f5cc6c54a",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "86b0956f-f4a2-5f69-a852-7932b7f21ed1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Check File -> Find Same File",
+              "targetStep": "/api/3/workflow_steps/77a8b96e-ccc6-55f8-8621-9c7b19edb1c2",
+              "sourceStep": "/api/3/workflow_steps/2b332a5f-c247-566a-a1d4-0bcfdb70b198",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "104bd283-3f6a-5952-88d1-d788daf5c883"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Same File -> Get Notes",
+              "targetStep": "/api/3/workflow_steps/43f31bfe-e1f2-569c-8425-a684db1d6c49",
+              "sourceStep": "/api/3/workflow_steps/77a8b96e-ccc6-55f8-8621-9c7b19edb1c2",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f1704efa-e4ce-51a5-ab12-5cb7c12ba3d1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Notes -> Explained",
+              "targetStep": "/api/3/workflow_steps/08421ba8-ca1f-5aaf-bab6-016d25fb8df4",
+              "sourceStep": "/api/3/workflow_steps/43f31bfe-e1f2-569c-8425-a684db1d6c49",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c3815ff2-58f3-5b3c-b489-96e7152b49ea"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Explained -> Write Note",
+              "targetStep": "/api/3/workflow_steps/f5dec6d4-f6ea-536b-9a58-9869ceb4f773",
+              "sourceStep": "/api/3/workflow_steps/08421ba8-ca1f-5aaf-bab6-016d25fb8df4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0ea056eb-dad1-53ef-b205-02608663e43f"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "d4cfcc44-5b84-5e10-aaf9-84b06973956a",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Contain: Isolate a Computer",
+          "aliasName": null,
+          "tag": "#SentinelOne v2",
+          "recordTags": [],
+          "description": "After a person agrees: isolates the computer of a threat, quarantines the file, starts a full scan and marks the threat as in progress. Then reads the computer and the threat again.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/c3c2ca5f-d4dd-5b83-82cc-bef7330e08b6",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "threat_id",
+                    "label": "SentinelOne threat ID",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Contain: Isolate a Computer",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "c672267d-ac10-588a-9ff3-a6835ac01636",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "threat_id": "{{vars.request.data[\"threat_id\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "c3c2ca5f-d4dd-5b83-82cc-bef7330e08b6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Threat",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "list_all_threats",
+                "params": {
+                  "additional_fields": {
+                    "ids": "{{ vars.input.params.threat_id | string | trim }}"
+                  },
+                  "limit": 1
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "15c22533-b088-5d4c-8755-a95e45493d79"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Threat Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "threat exists",
+                    "condition": "{{ vars.steps.Get_Threat.data.data | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/02c1696b-b97e-5cf2-b55c-647b8ad7b9e4",
+                    "step_name": "Agree"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/91049f26-59f0-5fb3-b858-f4155f4ea063",
+                    "step_name": "No Such Threat"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "54fb0cbb-0825-5463-86ea-0fe4be7d58af"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Agree",
+              "description": "The computer loses its network, except to SentinelOne. {{ vars.steps.Get_Threat.data.data[0].threatInfo.threatName }} is quarantined on it.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Isolate {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}?",
+                    "description": "The computer loses its network, except to SentinelOne. {{ vars.steps.Get_Threat.data.data[0].threatInfo.threatName }} is quarantined on it.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Isolate the computer",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/45c9a818-6b20-540c-a675-44a6f34992c5"
+                    },
+                    {
+                      "option": "Stop, change nothing",
+                      "step_iri": "/api/3/workflow_steps/e37b8ea7-059a-58ef-b4b9-a160c1add179"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "02c1696b-b97e-5cf2-b55c-647b8ad7b9e4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Isolate",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "agent_action",
+                "params": {
+                  "action": "Isolate Agent Network",
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "45c9a818-6b20-540c-a675-44a6f34992c5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Quarantine",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "mitigate_threats",
+                "params": {
+                  "ids": "{{ vars.input.params.threat_id | string | trim }}",
+                  "action": "Quarantine"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "6b8b9cf4-da94-59f2-97ea-da90d2f02e90"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Scan",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "initiate_agent_scan",
+                "params": {
+                  "target": "Agent IDs",
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "de507915-fc6d-5cd8-b131-edf523550830"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark In Progress",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "change_incident_status",
+                "params": {
+                  "threatID": "{{ vars.input.params.threat_id | string | trim }}",
+                  "incidentStatus": "In Progress"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7bfb1817-3057-5b61-b5f8-b0044e5c1f3d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Computer",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_agents",
+                "params": {
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "a2189f4d-cf03-55a2-858e-27ce2f1637d2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Threat",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_threat_details",
+                "params": {
+                  "ids": "{{ vars.input.params.threat_id | string | trim }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "ec436186-c806-506c-aeeb-ca33b8b2a5c8"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Contained",
+              "description": null,
+              "arguments": {
+                "summary": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }} is now {{ vars.steps.Read_Computer.data.data[0].networkStatus }}. The threat is {{ vars.steps.Read_Threat.data[0].threatInfo.mitigationStatus }} and {{ vars.steps.Read_Threat.data[0].threatInfo.incidentStatus }}. A full scan was started."
+              },
+              "status": null,
+              "top": "1420",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c51edb35-9a00-5083-90c9-9d8bd6cab45a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Stopped",
+              "description": null,
+              "arguments": {
+                "summary": "A person chose not to isolate {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}. Nothing was changed."
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "e37b8ea7-059a-58ef-b4b9-a160c1add179"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Such Threat",
+              "description": null,
+              "arguments": {
+                "summary": "SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "91049f26-59f0-5fb3-b858-f4155f4ea063"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get Threat",
+              "targetStep": "/api/3/workflow_steps/15c22533-b088-5d4c-8755-a95e45493d79",
+              "sourceStep": "/api/3/workflow_steps/c3c2ca5f-d4dd-5b83-82cc-bef7330e08b6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f2635aee-05dc-5db9-8330-642f3ca25172"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Threat -> Threat Found",
+              "targetStep": "/api/3/workflow_steps/54fb0cbb-0825-5463-86ea-0fe4be7d58af",
+              "sourceStep": "/api/3/workflow_steps/15c22533-b088-5d4c-8755-a95e45493d79",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ced5cacb-75e8-5c10-a6f2-55fa166e9166"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> Agree",
+              "targetStep": "/api/3/workflow_steps/02c1696b-b97e-5cf2-b55c-647b8ad7b9e4",
+              "sourceStep": "/api/3/workflow_steps/54fb0cbb-0825-5463-86ea-0fe4be7d58af",
+              "label": "threat exists",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "80c88748-be36-5714-8198-a6b7a25d8482"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> No Such Threat",
+              "targetStep": "/api/3/workflow_steps/91049f26-59f0-5fb3-b858-f4155f4ea063",
+              "sourceStep": "/api/3/workflow_steps/54fb0cbb-0825-5463-86ea-0fe4be7d58af",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a5af7f2c-1eec-59b0-9a80-c493bcf790da"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Agree -> Isolate",
+              "targetStep": "/api/3/workflow_steps/45c9a818-6b20-540c-a675-44a6f34992c5",
+              "sourceStep": "/api/3/workflow_steps/02c1696b-b97e-5cf2-b55c-647b8ad7b9e4",
+              "label": "Isolate the computer",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "3d7326b9-58e8-505e-8bbf-c2aac0fe6503"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Agree -> Stopped",
+              "targetStep": "/api/3/workflow_steps/e37b8ea7-059a-58ef-b4b9-a160c1add179",
+              "sourceStep": "/api/3/workflow_steps/02c1696b-b97e-5cf2-b55c-647b8ad7b9e4",
+              "label": "Stop, change nothing",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "46219c2e-caee-5d44-961f-793b6d63b523"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Isolate -> Quarantine",
+              "targetStep": "/api/3/workflow_steps/6b8b9cf4-da94-59f2-97ea-da90d2f02e90",
+              "sourceStep": "/api/3/workflow_steps/45c9a818-6b20-540c-a675-44a6f34992c5",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9a5c831f-56a5-55d6-bd56-2f8b328d1034"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Quarantine -> Scan",
+              "targetStep": "/api/3/workflow_steps/de507915-fc6d-5cd8-b131-edf523550830",
+              "sourceStep": "/api/3/workflow_steps/6b8b9cf4-da94-59f2-97ea-da90d2f02e90",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d1d25a2f-54fd-5339-b042-5d1582101425"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Scan -> Mark In Progress",
+              "targetStep": "/api/3/workflow_steps/7bfb1817-3057-5b61-b5f8-b0044e5c1f3d",
+              "sourceStep": "/api/3/workflow_steps/de507915-fc6d-5cd8-b131-edf523550830",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "037c2910-5ef2-50fb-bf69-25e37cb1d2d7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark In Progress -> Read Computer",
+              "targetStep": "/api/3/workflow_steps/a2189f4d-cf03-55a2-858e-27ce2f1637d2",
+              "sourceStep": "/api/3/workflow_steps/7bfb1817-3057-5b61-b5f8-b0044e5c1f3d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5d0a09a0-4fb9-5fc2-b7ed-d0424b36f04f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Computer -> Read Threat",
+              "targetStep": "/api/3/workflow_steps/ec436186-c806-506c-aeeb-ca33b8b2a5c8",
+              "sourceStep": "/api/3/workflow_steps/a2189f4d-cf03-55a2-858e-27ce2f1637d2",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "02a92aca-724c-539c-a82c-370b9c68516a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Threat -> Contained",
+              "targetStep": "/api/3/workflow_steps/c51edb35-9a00-5083-90c9-9d8bd6cab45a",
+              "sourceStep": "/api/3/workflow_steps/ec436186-c806-506c-aeeb-ca33b8b2a5c8",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ba89a6a7-ef63-5509-8748-03ef638ead50"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "32a309b6-be8b-5033-982c-aea78fcf742f",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Release: Reconnect and Close",
+          "aliasName": null,
+          "tag": "#SentinelOne v2",
+          "recordTags": [],
+          "description": "After a person agrees: stops a scan that still runs, reconnects the computer, records the verdict and resolves the threat. Verdict is True Positive, False Positive, Suspicious or Undefined.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/a47d3430-fa06-5ea5-90b1-cdc6ca1cb299",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "threat_id",
+                    "label": "SentinelOne threat ID",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "verdict",
+                    "label": "Verdict (for example True Positive)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Release: Reconnect and Close",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "a5ed4cc3-4455-5905-a2df-f1aae957265e",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "threat_id": "{{vars.request.data[\"threat_id\"]}}",
+                      "verdict": "{{vars.request.data[\"verdict\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "a47d3430-fa06-5ea5-90b1-cdc6ca1cb299"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Threat",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "list_all_threats",
+                "params": {
+                  "additional_fields": {
+                    "ids": "{{ vars.input.params.threat_id | string | trim }}"
+                  },
+                  "limit": 1
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "68410e6e-0512-50c9-b3e0-97c273164df3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Threat Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "threat exists",
+                    "condition": "{{ vars.steps.Get_Threat.data.data | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/312993fc-7bc3-5953-9ff2-91afe5e348dd",
+                    "step_name": "Agree"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/397260ff-c53a-53c6-98d0-2db1f04b6bcf",
+                    "step_name": "No Such Threat"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "fc10f6c3-eb9e-5e6e-bc10-37f6600c8112"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Agree",
+              "description": "The computer gets its network back, and the threat is closed as {{ vars.input.params.verdict | string | trim }}.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Reconnect {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}?",
+                    "description": "The computer gets its network back, and the threat is closed as {{ vars.input.params.verdict | string | trim }}.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Reconnect and close",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/b1cfdab4-a474-570d-8833-7134725f3c14"
+                    },
+                    {
+                      "option": "Stop, change nothing",
+                      "step_iri": "/api/3/workflow_steps/9a46b49b-97af-5096-8ff3-1cc15fa37951"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "312993fc-7bc3-5953-9ff2-91afe5e348dd"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Set Verdict",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "set_analyst_verdict",
+                "params": {
+                  "ids": "{{ vars.input.params.threat_id | string | trim }}",
+                  "analystVerdict": "{{ vars.input.params.verdict | string | trim }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "b1cfdab4-a474-570d-8833-7134725f3c14"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Stop Scan",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "abort_agent_scan",
+                "params": {
+                  "target": "Agent IDs",
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}"
+                },
+                "ignore_errors": true,
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "bb7e9a1b-c03d-5414-a952-bf0d2275f50b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Reconnect",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "reconnect_agent",
+                "params": {
+                  "target": "Agent IDs",
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "d08f832e-cccf-5968-a61c-75b8a1a160d5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Resolve",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "change_incident_status",
+                "params": {
+                  "threatID": "{{ vars.input.params.threat_id | string | trim }}",
+                  "incidentStatus": "Resolved"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "e7bad165-4823-54f2-aad1-0dfb8037a19e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Computer",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_agents",
+                "params": {
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "2aa2e8b3-6a8f-5814-ade0-c391a5917004"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Threat",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_threat_details",
+                "params": {
+                  "ids": "{{ vars.input.params.threat_id | string | trim }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "26a4568e-7c96-5664-9256-6390902f23b9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Released",
+              "description": null,
+              "arguments": {
+                "summary": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }} is now {{ vars.steps.Read_Computer.data.data[0].networkStatus }}. The threat is {{ vars.steps.Read_Threat.data[0].threatInfo.incidentStatus }} with the verdict {{ vars.steps.Read_Threat.data[0].threatInfo.analystVerdict }}."
+              },
+              "status": null,
+              "top": "1420",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "93141705-85f9-59f0-afd8-af1e1afeebc0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Stopped",
+              "description": null,
+              "arguments": {
+                "summary": "A person chose not to reconnect {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }}. Nothing was changed."
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "9a46b49b-97af-5096-8ff3-1cc15fa37951"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Such Threat",
+              "description": null,
+              "arguments": {
+                "summary": "SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "397260ff-c53a-53c6-98d0-2db1f04b6bcf"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get Threat",
+              "targetStep": "/api/3/workflow_steps/68410e6e-0512-50c9-b3e0-97c273164df3",
+              "sourceStep": "/api/3/workflow_steps/a47d3430-fa06-5ea5-90b1-cdc6ca1cb299",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "11a509ad-c7e8-5bf6-93f0-6a148f5318dc"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Threat -> Threat Found",
+              "targetStep": "/api/3/workflow_steps/fc10f6c3-eb9e-5e6e-bc10-37f6600c8112",
+              "sourceStep": "/api/3/workflow_steps/68410e6e-0512-50c9-b3e0-97c273164df3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f0095ff8-6357-5896-9af0-48c3670aadad"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> Agree",
+              "targetStep": "/api/3/workflow_steps/312993fc-7bc3-5953-9ff2-91afe5e348dd",
+              "sourceStep": "/api/3/workflow_steps/fc10f6c3-eb9e-5e6e-bc10-37f6600c8112",
+              "label": "threat exists",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "857f237a-e4a2-544e-b0ef-e7a5ed33a5eb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> No Such Threat",
+              "targetStep": "/api/3/workflow_steps/397260ff-c53a-53c6-98d0-2db1f04b6bcf",
+              "sourceStep": "/api/3/workflow_steps/fc10f6c3-eb9e-5e6e-bc10-37f6600c8112",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1419beb0-82cf-529a-a504-21bb4366ab46"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Agree -> Set Verdict",
+              "targetStep": "/api/3/workflow_steps/b1cfdab4-a474-570d-8833-7134725f3c14",
+              "sourceStep": "/api/3/workflow_steps/312993fc-7bc3-5953-9ff2-91afe5e348dd",
+              "label": "Reconnect and close",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "bdb2b4ce-8faa-5eb1-8f05-aa2d4b575a48"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Agree -> Stopped",
+              "targetStep": "/api/3/workflow_steps/9a46b49b-97af-5096-8ff3-1cc15fa37951",
+              "sourceStep": "/api/3/workflow_steps/312993fc-7bc3-5953-9ff2-91afe5e348dd",
+              "label": "Stop, change nothing",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5221c47e-f24a-538e-bb59-2620e076df72"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Set Verdict -> Stop Scan",
+              "targetStep": "/api/3/workflow_steps/bb7e9a1b-c03d-5414-a952-bf0d2275f50b",
+              "sourceStep": "/api/3/workflow_steps/b1cfdab4-a474-570d-8833-7134725f3c14",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2c1b2df7-ed7d-5a6f-a9af-b8bd7c7d8764"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Stop Scan -> Reconnect",
+              "targetStep": "/api/3/workflow_steps/d08f832e-cccf-5968-a61c-75b8a1a160d5",
+              "sourceStep": "/api/3/workflow_steps/bb7e9a1b-c03d-5414-a952-bf0d2275f50b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c2dcd99d-16ca-54ff-9cf6-0e03c52b7084"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Reconnect -> Resolve",
+              "targetStep": "/api/3/workflow_steps/e7bad165-4823-54f2-aad1-0dfb8037a19e",
+              "sourceStep": "/api/3/workflow_steps/d08f832e-cccf-5968-a61c-75b8a1a160d5",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "05d6a536-97da-5b94-894f-53d0631ed05a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Resolve -> Read Computer",
+              "targetStep": "/api/3/workflow_steps/2aa2e8b3-6a8f-5814-ade0-c391a5917004",
+              "sourceStep": "/api/3/workflow_steps/e7bad165-4823-54f2-aad1-0dfb8037a19e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a0ec7187-2a94-519d-beca-984fdb4e5a95"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Computer -> Read Threat",
+              "targetStep": "/api/3/workflow_steps/26a4568e-7c96-5664-9256-6390902f23b9",
+              "sourceStep": "/api/3/workflow_steps/2aa2e8b3-6a8f-5814-ade0-c391a5917004",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "374026eb-654a-54af-9a8c-d4d62abe12d1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Threat -> Released",
+              "targetStep": "/api/3/workflow_steps/93141705-85f9-59f0-afd8-af1e1afeebc0",
+              "sourceStep": "/api/3/workflow_steps/26a4568e-7c96-5664-9256-6390902f23b9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fba3df49-aa29-5441-a29f-4527f676c7db"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "7a22b38f-e30d-54ec-85db-4c2fe34b2d87",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Hunt and Block: One File Everywhere",
+          "aliasName": null,
+          "tag": "#SentinelOne v2",
+          "recordTags": [],
+          "description": "Searches the events of the last 14 days for a SHA1 hash, lists the computers that had it, and after a person agrees puts it on the blocklist of the whole tenant. A hash that is already blocked is left as it is.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/f485318c-a361-5ec7-88e2-4f8be38b32c5",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "sha1",
+                    "label": "SHA1 hash of the file",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "reason",
+                    "label": "Why it is blocked",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Hunt and Block: One File Everywhere",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "af1c5550-a326-527f-bc13-2087c91f1ad8",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "sha1": "{{vars.request.data[\"sha1\"]}}",
+                      "reason": "{{vars.request.data[\"reason\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "f485318c-a361-5ec7-88e2-4f8be38b32c5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Search Events",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "run_query",
+                "params": {
+                  "query_type": "PowerQuery",
+                  "query": "tgt.file.sha1='{{ vars.input.params.sha1 | string | trim }}' | group hits=count() by endpoint.name",
+                  "hours": 336,
+                  "tenant": true,
+                  "max_wait": 120
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "07e12a89-dcd8-5ff4-a5f8-03d8d411cb3c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Blocklist",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_blocklist",
+                "params": {
+                  "value": "{{ vars.input.params.sha1 | string | trim }}",
+                  "limit": 10
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "fac252f1-ca58-5045-9994-24934fc926a0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Already Blocked",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "already blocked",
+                    "condition": "{{ vars.steps.Read_Blocklist.data.data | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/7bb1334e-c2b7-595e-ba1d-311708ea60f2",
+                    "step_name": "Was Blocked"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/5f8bb999-8523-585e-b941-77be24a84445",
+                    "step_name": "Agree"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "63d4e02b-c28a-56e9-9fb5-482b2ae1426c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Agree",
+              "description": "It was seen on {{ vars.steps.Search_Events.data.count }} computers: {% for row in vars.steps.Search_Events.data.data %}{{ row['endpoint.name'] }} {% endfor %}",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Block this file for the whole tenant?",
+                    "description": "It was seen on {{ vars.steps.Search_Events.data.count }} computers: {% for row in vars.steps.Search_Events.data.data %}{{ row['endpoint.name'] }} {% endfor %}",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Block it",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/13179a79-143f-5f50-9913-b65afd018f28"
+                    },
+                    {
+                      "option": "Stop, change nothing",
+                      "step_iri": "/api/3/workflow_steps/c029ece5-db99-5959-a79b-31596c1777c8"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "5f8bb999-8523-585e-b941-77be24a84445"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Block",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "create_blacklist_item",
+                "params": {
+                  "osType": "Windows",
+                  "hashValue": "{{ vars.input.params.sha1 | string | trim }}",
+                  "tenant": true,
+                  "description": "{{ vars.input.params.reason | string | trim }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "13179a79-143f-5f50-9913-b65afd018f28"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Again",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_blocklist",
+                "params": {
+                  "value": "{{ vars.input.params.sha1 | string | trim }}",
+                  "limit": 10
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "50c63292-e0d1-55b3-a11c-1d0a15431902"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Blocked",
+              "description": null,
+              "arguments": {
+                "summary": "The file is blocked for the whole tenant ({{ vars.steps.Read_Again.data.data | length }} blocklist item read back). It was seen on {{ vars.steps.Search_Events.data.count }} computers in 14 days."
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c4cd05a7-0f32-59e5-9646-c0d96a4ba3b4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Was Blocked",
+              "description": null,
+              "arguments": {
+                "summary": "The file is already on the blocklist. It was seen on {{ vars.steps.Search_Events.data.count }} computers in 14 days. Nothing was changed."
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "7bb1334e-c2b7-595e-ba1d-311708ea60f2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Stopped",
+              "description": null,
+              "arguments": {
+                "summary": "A person chose not to block the file. It was seen on {{ vars.steps.Search_Events.data.count }} computers in 14 days. Nothing was changed."
+              },
+              "status": null,
+              "top": "770",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c029ece5-db99-5959-a79b-31596c1777c8"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Search Events",
+              "targetStep": "/api/3/workflow_steps/07e12a89-dcd8-5ff4-a5f8-03d8d411cb3c",
+              "sourceStep": "/api/3/workflow_steps/f485318c-a361-5ec7-88e2-4f8be38b32c5",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ea7b554c-6620-5c1c-84ed-c91b389e3159"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Search Events -> Read Blocklist",
+              "targetStep": "/api/3/workflow_steps/fac252f1-ca58-5045-9994-24934fc926a0",
+              "sourceStep": "/api/3/workflow_steps/07e12a89-dcd8-5ff4-a5f8-03d8d411cb3c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "bc2c955d-2e0e-5542-88f4-b3eda473d71b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Blocklist -> Already Blocked",
+              "targetStep": "/api/3/workflow_steps/63d4e02b-c28a-56e9-9fb5-482b2ae1426c",
+              "sourceStep": "/api/3/workflow_steps/fac252f1-ca58-5045-9994-24934fc926a0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "08c3775d-a902-57b1-8df0-b2f6eea6c245"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Already Blocked -> Was Blocked",
+              "targetStep": "/api/3/workflow_steps/7bb1334e-c2b7-595e-ba1d-311708ea60f2",
+              "sourceStep": "/api/3/workflow_steps/63d4e02b-c28a-56e9-9fb5-482b2ae1426c",
+              "label": "already blocked",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f7ff4ff0-bb42-589c-9f49-52f6bcc78a95"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Already Blocked -> Agree",
+              "targetStep": "/api/3/workflow_steps/5f8bb999-8523-585e-b941-77be24a84445",
+              "sourceStep": "/api/3/workflow_steps/63d4e02b-c28a-56e9-9fb5-482b2ae1426c",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ffc7170d-e06a-5613-ac3f-2980524732e9"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Agree -> Block",
+              "targetStep": "/api/3/workflow_steps/13179a79-143f-5f50-9913-b65afd018f28",
+              "sourceStep": "/api/3/workflow_steps/5f8bb999-8523-585e-b941-77be24a84445",
+              "label": "Block it",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7468b1f0-99e4-556c-8f5b-545595659982"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Agree -> Stopped",
+              "targetStep": "/api/3/workflow_steps/c029ece5-db99-5959-a79b-31596c1777c8",
+              "sourceStep": "/api/3/workflow_steps/5f8bb999-8523-585e-b941-77be24a84445",
+              "label": "Stop, change nothing",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "017c5949-589a-5c23-9f71-529a5959b9dd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Block -> Read Again",
+              "targetStep": "/api/3/workflow_steps/50c63292-e0d1-55b3-a11c-1d0a15431902",
+              "sourceStep": "/api/3/workflow_steps/13179a79-143f-5f50-9913-b65afd018f28",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "32796d83-91ae-5d10-946d-e46877171504"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Again -> Blocked",
+              "targetStep": "/api/3/workflow_steps/c4cd05a7-0f32-59e5-9646-c0d96a4ba3b4",
+              "sourceStep": "/api/3/workflow_steps/50c63292-e0d1-55b3-a11c-1d0a15431902",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0cf9b385-d48b-5798-b62a-83dac08f7b1a"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "7ce62c2c-79b6-5d01-86a2-033573481d8d",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Evidence: Collect from a Computer",
+          "aliasName": null,
+          "tag": "#SentinelOne v2",
+          "recordTags": [],
+          "description": "Tells the person at the computer, lists the installed applications, and asks the agent to upload its logs and the threat file to the SentinelOne console. The file is encrypted with the password you enter. FortiSOAR keeps that password readable in the run log, so choose one you use only for this file.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/632fe92c-1a79-508e-9af6-3a9406a2aee3",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "threat_id",
+                    "label": "SentinelOne threat ID",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "password",
+                    "label": "Password for the file",
+                    "formType": "password",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Evidence: Collect from a Computer",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "55414034-89e0-5b4a-b446-ffb3b5c73293",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "threat_id": "{{vars.request.data[\"threat_id\"]}}",
+                      "password": "{{vars.request.data[\"password\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "632fe92c-1a79-508e-9af6-3a9406a2aee3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Threat",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "list_all_threats",
+                "params": {
+                  "additional_fields": {
+                    "ids": "{{ vars.input.params.threat_id | string | trim }}"
+                  },
+                  "limit": 1
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "8cb3ae1e-8857-55cf-9f58-81dbd1be6870"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Threat Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "threat exists",
+                    "condition": "{{ vars.steps.Get_Threat.data.data | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/e2aea9eb-6da1-565d-a9e3-6be6bb80673b",
+                    "step_name": "List Applications"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/45367e40-d919-5dbf-904c-1a14ba21b6c7",
+                    "step_name": "No Such Threat"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "f51b2bd0-c595-5447-a9cb-6115c7d2b866"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "List Applications",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_agent_application",
+                "params": {
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "e2aea9eb-6da1-565d-a9e3-6be6bb80673b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Tell User",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "broadcast_message_to_agent",
+                "params": {
+                  "target": "Agent IDs",
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}",
+                  "message": "The security team is collecting logs from this computer. Please leave it on."
+                },
+                "ignore_errors": true,
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "529dc31c-6301-5544-9023-5b92d5425757"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Collect Logs",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "fetch_agent_logs",
+                "params": {
+                  "target": "Agent IDs",
+                  "ids": "{{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentId }}",
+                  "agentLogs": true,
+                  "customerFacingLogs": true,
+                  "platformLogs": false
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "1bfcd10c-d553-50aa-837e-5354f3c17595"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Collect File",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "fetch_threat_file",
+                "params": {
+                  "ids": "{{ vars.input.params.threat_id | string | trim }}",
+                  "password": "{{ vars.input.params.password | string | trim }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f6369cba-43fe-5e9c-b8f5-c0a2c68cab8e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Collected",
+              "description": null,
+              "arguments": {
+                "summary": "SentinelOne asked {{ vars.steps.Get_Threat.data.data[0].agentRealtimeInfo.agentComputerName }} for its logs and for {{ vars.steps.Get_Threat.data.data[0].threatInfo.threatName }}. Both appear in the console, under Activity. The computer has {{ vars.steps.List_Applications.data | length }} applications."
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "b52575f4-a6f4-58de-b053-197948393d0f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Such Threat",
+              "description": null,
+              "arguments": {
+                "summary": "SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "45367e40-d919-5dbf-904c-1a14ba21b6c7"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get Threat",
+              "targetStep": "/api/3/workflow_steps/8cb3ae1e-8857-55cf-9f58-81dbd1be6870",
+              "sourceStep": "/api/3/workflow_steps/632fe92c-1a79-508e-9af6-3a9406a2aee3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e658ad93-8fb2-577c-b18c-73ca863d6afa"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Threat -> Threat Found",
+              "targetStep": "/api/3/workflow_steps/f51b2bd0-c595-5447-a9cb-6115c7d2b866",
+              "sourceStep": "/api/3/workflow_steps/8cb3ae1e-8857-55cf-9f58-81dbd1be6870",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "97a91b13-634b-5d38-93ae-d8bbf07b8a38"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> List Applications",
+              "targetStep": "/api/3/workflow_steps/e2aea9eb-6da1-565d-a9e3-6be6bb80673b",
+              "sourceStep": "/api/3/workflow_steps/f51b2bd0-c595-5447-a9cb-6115c7d2b866",
+              "label": "threat exists",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "32ff70ad-12f6-5c60-a3c7-69ce5ebcbefc"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> No Such Threat",
+              "targetStep": "/api/3/workflow_steps/45367e40-d919-5dbf-904c-1a14ba21b6c7",
+              "sourceStep": "/api/3/workflow_steps/f51b2bd0-c595-5447-a9cb-6115c7d2b866",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4e955f60-d222-5384-bdd0-489c644f6cf5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "List Applications -> Tell User",
+              "targetStep": "/api/3/workflow_steps/529dc31c-6301-5544-9023-5b92d5425757",
+              "sourceStep": "/api/3/workflow_steps/e2aea9eb-6da1-565d-a9e3-6be6bb80673b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a6e4cd52-0cda-5294-a99a-eed556f9fc64"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Tell User -> Collect Logs",
+              "targetStep": "/api/3/workflow_steps/1bfcd10c-d553-50aa-837e-5354f3c17595",
+              "sourceStep": "/api/3/workflow_steps/529dc31c-6301-5544-9023-5b92d5425757",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7e5a1fc8-9271-5476-9a01-b70c9f442ee3"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Collect Logs -> Collect File",
+              "targetStep": "/api/3/workflow_steps/f6369cba-43fe-5e9c-b8f5-c0a2c68cab8e",
+              "sourceStep": "/api/3/workflow_steps/1bfcd10c-d553-50aa-837e-5354f3c17595",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f78ce783-283e-575d-abc8-881102fdc858"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Collect File -> Collected",
+              "targetStep": "/api/3/workflow_steps/b52575f4-a6f4-58de-b053-197948393d0f",
+              "sourceStep": "/api/3/workflow_steps/f6369cba-43fe-5e9c-b8f5-c0a2c68cab8e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dc02121b-fbfb-5230-979e-d8be3164ef10"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "b161b4dd-0098-5ec4-a080-a510aa2d8691",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Notes: Correct the Newest Note",
+          "aliasName": null,
+          "tag": "#SentinelOne v2",
+          "recordTags": [],
+          "description": "Replaces the text of the newest note of a threat. With an empty text it deletes the note.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/d6a5e088-38aa-5cd0-931d-8ccc1963becf",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "threat_id",
+                    "label": "SentinelOne threat ID",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "text",
+                    "label": "New text (empty deletes the note)",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Notes: Correct the Newest Note",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "d5709766-2ae4-5d58-a653-7173c59d6075",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "threat_id": "{{vars.request.data[\"threat_id\"]}}",
+                      "text": "{{vars.request.data[\"text\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "d6a5e088-38aa-5cd0-931d-8ccc1963becf"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Threat",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "list_all_threats",
+                "params": {
+                  "additional_fields": {
+                    "ids": "{{ vars.input.params.threat_id | string | trim }}"
+                  },
+                  "limit": 1
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7130aa96-2ec6-5d49-a61c-f2a0fcd43274"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Threat Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "threat exists",
+                    "condition": "{{ vars.steps.Get_Threat.data.data | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/a4da3207-dbc0-5cfb-84ce-e0f94cb5592d",
+                    "step_name": "Get Notes"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/920908c6-85d1-58b8-9ecb-036f8c343b52",
+                    "step_name": "No Such Threat"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "59612d87-f22d-5ee6-b7c4-026f8ebdd200"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Notes",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_threat_notes",
+                "params": {
+                  "id": "{{ vars.input.params.threat_id | string | trim }}",
+                  "sortBy": "createdAt",
+                  "sortOrder": "Descending",
+                  "limit": 1
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "a4da3207-dbc0-5cfb-84ce-e0f94cb5592d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Has a Note",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "has a note",
+                    "condition": "{{ vars.steps.Get_Notes.data.data | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/b5049450-0d04-5779-90b2-a1cb1b519d3b",
+                    "step_name": "Has Text"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/0dff470e-d051-50a5-83bd-c194d0e5cf46",
+                    "step_name": "No Note"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "de4db655-952f-5639-8a9d-eb0a2483f80e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Has Text",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "new text",
+                    "condition": "{{ vars.input.params.text | default('', true) | string | trim | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/0c716b2b-1d41-505c-ba28-639565782adf",
+                    "step_name": "Update"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/45096a68-9e35-50ee-bda8-e22d7ada263a",
+                    "step_name": "Delete"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "b5049450-0d04-5779-90b2-a1cb1b519d3b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Update",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "update_threat_note",
+                "params": {
+                  "id": "{{ vars.input.params.threat_id | string | trim }}",
+                  "note_id": "{{ vars.steps.Get_Notes.data.data[0].id }}",
+                  "text": "{{ vars.input.params.text | string | trim }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "0c716b2b-1d41-505c-ba28-639565782adf"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Updated",
+              "description": null,
+              "arguments": {
+                "summary": "The newest note now reads: {{ vars.steps.Update.data.text }}"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "b7f80ba4-93c2-5fde-8f30-c7c45d36be4c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Delete",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "delete_threat_note",
+                "params": {
+                  "id": "{{ vars.input.params.threat_id | string | trim }}",
+                  "note_id": "{{ vars.steps.Get_Notes.data.data[0].id }}"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "45096a68-9e35-50ee-bda8-e22d7ada263a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Deleted",
+              "description": null,
+              "arguments": {
+                "summary": "The newest note was deleted."
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "973fe1bb-b26b-5993-b8b9-cef28c5b8544"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Note",
+              "description": null,
+              "arguments": {
+                "summary": "This threat has no note. Nothing was changed."
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "0dff470e-d051-50a5-83bd-c194d0e5cf46"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Such Threat",
+              "description": null,
+              "arguments": {
+                "summary": "SentinelOne has no threat with the ID {{ vars.input.params.threat_id | string | trim }}. Nothing was changed."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "920908c6-85d1-58b8-9ecb-036f8c343b52"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get Threat",
+              "targetStep": "/api/3/workflow_steps/7130aa96-2ec6-5d49-a61c-f2a0fcd43274",
+              "sourceStep": "/api/3/workflow_steps/d6a5e088-38aa-5cd0-931d-8ccc1963becf",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ff5406b8-c5ad-5f66-b13c-671c92c5e5df"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Threat -> Threat Found",
+              "targetStep": "/api/3/workflow_steps/59612d87-f22d-5ee6-b7c4-026f8ebdd200",
+              "sourceStep": "/api/3/workflow_steps/7130aa96-2ec6-5d49-a61c-f2a0fcd43274",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d53137aa-4cba-57cf-83f0-c87f69614e41"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> Get Notes",
+              "targetStep": "/api/3/workflow_steps/a4da3207-dbc0-5cfb-84ce-e0f94cb5592d",
+              "sourceStep": "/api/3/workflow_steps/59612d87-f22d-5ee6-b7c4-026f8ebdd200",
+              "label": "threat exists",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dba4dc8f-dfa5-5b67-b06f-c27ed412d299"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Threat Found -> No Such Threat",
+              "targetStep": "/api/3/workflow_steps/920908c6-85d1-58b8-9ecb-036f8c343b52",
+              "sourceStep": "/api/3/workflow_steps/59612d87-f22d-5ee6-b7c4-026f8ebdd200",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f4acbe8e-6cff-5e15-a13c-3fdbf4414f9c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Notes -> Has a Note",
+              "targetStep": "/api/3/workflow_steps/de4db655-952f-5639-8a9d-eb0a2483f80e",
+              "sourceStep": "/api/3/workflow_steps/a4da3207-dbc0-5cfb-84ce-e0f94cb5592d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "43e8be8b-f6e3-5e2a-bb0f-a6b241e6a641"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Has a Note -> Has Text",
+              "targetStep": "/api/3/workflow_steps/b5049450-0d04-5779-90b2-a1cb1b519d3b",
+              "sourceStep": "/api/3/workflow_steps/de4db655-952f-5639-8a9d-eb0a2483f80e",
+              "label": "has a note",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dc520477-42f0-58e1-9157-cd58b2461e85"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Has a Note -> No Note",
+              "targetStep": "/api/3/workflow_steps/0dff470e-d051-50a5-83bd-c194d0e5cf46",
+              "sourceStep": "/api/3/workflow_steps/de4db655-952f-5639-8a9d-eb0a2483f80e",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9cb1bc96-5abb-5912-b1d8-fb5a89b445ed"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Has Text -> Update",
+              "targetStep": "/api/3/workflow_steps/0c716b2b-1d41-505c-ba28-639565782adf",
+              "sourceStep": "/api/3/workflow_steps/b5049450-0d04-5779-90b2-a1cb1b519d3b",
+              "label": "new text",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9a9952da-0684-5aec-9a01-fcaa1322c84d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Has Text -> Delete",
+              "targetStep": "/api/3/workflow_steps/45096a68-9e35-50ee-bda8-e22d7ada263a",
+              "sourceStep": "/api/3/workflow_steps/b5049450-0d04-5779-90b2-a1cb1b519d3b",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a50bf1c4-7cfb-51cd-bc1a-952484a52c5d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Update -> Updated",
+              "targetStep": "/api/3/workflow_steps/b7f80ba4-93c2-5fde-8f30-c7c45d36be4c",
+              "sourceStep": "/api/3/workflow_steps/0c716b2b-1d41-505c-ba28-639565782adf",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "3fd12744-ed12-5176-86b8-68eb4374206e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Delete -> Deleted",
+              "targetStep": "/api/3/workflow_steps/973fe1bb-b26b-5993-b8b9-cef28c5b8544",
+              "sourceStep": "/api/3/workflow_steps/45096a68-9e35-50ee-bda8-e22d7ada263a",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fb1f421f-477d-509d-99a3-056c794ee2e8"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "8978daff-758e-592b-b43d-c892036eb494",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Report: Vulnerable Applications",
+          "aliasName": null,
+          "tag": "#SentinelOne v2",
+          "recordTags": [],
+          "description": "Counts the critical and high vulnerabilities, reads the details of the first application, and saves the full list as a CSV file in Attachments.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/78b79433-a8a6-5fba-87f1-4d6a96b58e54",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "Report: Vulnerable Applications",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "63b26ef3-3480-5814-9ef3-f696cb250a7b",
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "78b79433-a8a6-5fba-87f1-4d6a96b58e54"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Risks",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_cve",
+                "params": {
+                  "severities": [
+                    "Critical",
+                    "High"
+                  ],
+                  "fetch_all": "true",
+                  "max_records": 5000
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "b0ccc8ec-9bfe-52bf-b490-3a43170580c3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Any Risk",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "risks found",
+                    "condition": "{{ vars.steps.Get_Risks.data.data | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/4377bbcc-98c2-591a-b496-502697be8ded",
+                    "step_name": "Get Application"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/554e6760-7069-5ac6-90d2-5777a787fafa",
+                    "step_name": "Nothing Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "4987156a-893d-5e1e-9469-6afed87df182"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Application",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_application_cve",
+                "params": {
+                  "agent_application_id": "{{ vars.steps.Get_Risks.data.data[0].applicationId }}",
+                  "limit": 100
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "4377bbcc-98c2-591a-b496-502697be8ded"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Inventory",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_applications",
+                "params": {
+                  "fetch_all": "true",
+                  "max_records": 5000
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "88f02eab-4439-57d3-bc6a-3915a8d85c7b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Save CSV",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "export_applications_risk",
+                "params": {
+                  "severities": [
+                    "Critical",
+                    "High"
+                  ]
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "26474e92-42e8-5acc-a6ed-be6d1a25a914"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Reported",
+              "description": null,
+              "arguments": {
+                "summary": "{{ vars.steps.Get_Risks.data.data | length }} critical and high risks in {{ vars.steps.Get_Inventory.data.data | length }} applications. {{ vars.steps.Get_Risks.data.data[0].application }} has {{ vars.steps.Get_Application.data.data | length }} of them. The full list is in Attachments."
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c2d5b2a1-e2f1-5fad-aa31-eedb5d4b3532"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Nothing Found",
+              "description": null,
+              "arguments": {
+                "summary": "SentinelOne reports no critical or high vulnerabilities. No file was saved."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "554e6760-7069-5ac6-90d2-5777a787fafa"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get Risks",
+              "targetStep": "/api/3/workflow_steps/b0ccc8ec-9bfe-52bf-b490-3a43170580c3",
+              "sourceStep": "/api/3/workflow_steps/78b79433-a8a6-5fba-87f1-4d6a96b58e54",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8682dcfe-88ff-5fac-ae38-b2a9932be2ce"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Risks -> Any Risk",
+              "targetStep": "/api/3/workflow_steps/4987156a-893d-5e1e-9469-6afed87df182",
+              "sourceStep": "/api/3/workflow_steps/b0ccc8ec-9bfe-52bf-b490-3a43170580c3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "604e6295-b089-5b61-99da-d3b907fb21a7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Any Risk -> Get Application",
+              "targetStep": "/api/3/workflow_steps/4377bbcc-98c2-591a-b496-502697be8ded",
+              "sourceStep": "/api/3/workflow_steps/4987156a-893d-5e1e-9469-6afed87df182",
+              "label": "risks found",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ca726dc6-8b74-54f6-a5ce-f4653e76f4e7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Any Risk -> Nothing Found",
+              "targetStep": "/api/3/workflow_steps/554e6760-7069-5ac6-90d2-5777a787fafa",
+              "sourceStep": "/api/3/workflow_steps/4987156a-893d-5e1e-9469-6afed87df182",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "05be5d21-84e9-54ac-80aa-1a5f23be9419"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Application -> Get Inventory",
+              "targetStep": "/api/3/workflow_steps/88f02eab-4439-57d3-bc6a-3915a8d85c7b",
+              "sourceStep": "/api/3/workflow_steps/4377bbcc-98c2-591a-b496-502697be8ded",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c45f4606-8a4b-50e8-be04-f0df557ce478"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Inventory -> Save CSV",
+              "targetStep": "/api/3/workflow_steps/26474e92-42e8-5acc-a6ed-be6d1a25a914",
+              "sourceStep": "/api/3/workflow_steps/88f02eab-4439-57d3-bc6a-3915a8d85c7b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1e2cbe83-ce11-5d24-96cb-4ea1e4b6f7a1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Save CSV -> Reported",
+              "targetStep": "/api/3/workflow_steps/c2d5b2a1-e2f1-5fad-aa31-eedb5d4b3532",
+              "sourceStep": "/api/3/workflow_steps/26474e92-42e8-5acc-a6ed-be6d1a25a914",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "bf04d802-5449-576b-9555-76a929325dda"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "93041ee2-4e88-5da7-85fd-cc7e8aee5133",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Report: State of All Computers",
+          "aliasName": null,
+          "tag": "#SentinelOne v2",
+          "recordTags": [],
+          "description": "Counts all computers, those with an active threat and those that are isolated, and the alerts of your own detection rules.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/5c77b55d-10a6-5897-bcb7-3a06bf6c7319",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/6183863a-118a-58ea-9231-d3936bd90368",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "Report: State of All Computers",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "793eff8c-5c23-5dfa-82ce-5035b1f700f0",
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "6183863a-118a-58ea-9231-d3936bd90368"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Count All",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_agent_count",
+                "params": {},
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5191f550-a805-5919-b888-9c7d2b21b9d0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Count Infected",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_agent_count",
+                "params": {
+                  "infected": "Yes"
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "b4a60e82-8668-58f0-a5de-108ea643e0b4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "List Isolated",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_agents",
+                "params": {
+                  "networkStatuses": [
+                    "Disconnected"
+                  ],
+                  "fetch_all": "true",
+                  "max_records": 1000
+                },
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "10b1d177-10e8-5a0d-a5c1-c6c1e1594044"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Alerts",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "get_alerts",
+                "params": {
+                  "limit": 100
+                },
+                "ignore_errors": true,
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5ff75333-a309-5f68-ac0d-09d1f2ed2840"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Reported",
+              "description": null,
+              "arguments": {
+                "summary": "{{ vars.steps.Count_All.data.total }} computers, {{ vars.steps.Count_Infected.data.total }} with an active threat, {{ vars.steps.List_Isolated.data.data | length }} isolated. Alerts of your own rules: {{ vars.steps.Get_Alerts.data.data | length if vars.steps.Get_Alerts.data.data is defined else 'could not be read' }}."
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "ffe7ea7e-0052-539a-b130-c1f3a7efde7d"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Count All",
+              "targetStep": "/api/3/workflow_steps/5191f550-a805-5919-b888-9c7d2b21b9d0",
+              "sourceStep": "/api/3/workflow_steps/6183863a-118a-58ea-9231-d3936bd90368",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4ada42be-5d2c-5aa6-a2e7-42103bc78225"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Count All -> Count Infected",
+              "targetStep": "/api/3/workflow_steps/b4a60e82-8668-58f0-a5de-108ea643e0b4",
+              "sourceStep": "/api/3/workflow_steps/5191f550-a805-5919-b888-9c7d2b21b9d0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ac415861-1db1-50ab-a659-d7ca7a3acf96"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Count Infected -> List Isolated",
+              "targetStep": "/api/3/workflow_steps/10b1d177-10e8-5a0d-a5c1-c6c1e1594044",
+              "sourceStep": "/api/3/workflow_steps/b4a60e82-8668-58f0-a5de-108ea643e0b4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7a7a8a80-633d-599d-956d-98ee00ff1cf4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "List Isolated -> Get Alerts",
+              "targetStep": "/api/3/workflow_steps/5ff75333-a309-5f68-ac0d-09d1f2ed2840",
+              "sourceStep": "/api/3/workflow_steps/10b1d177-10e8-5a0d-a5c1-c6c1e1594044",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a0627e22-7b52-5368-87eb-74ef9755c2cd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Alerts -> Reported",
+              "targetStep": "/api/3/workflow_steps/ffe7ea7e-0052-539a-b130-c1f3a7efde7d",
+              "sourceStep": "/api/3/workflow_steps/5ff75333-a309-5f68-ac0d-09d1f2ed2840",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8ca65e6f-e221-51b6-9f53-4c1b0c9631b1"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "f26d8fe8-e964-513c-9945-ceb4243dbe63",
+          "owners": [],
+          "isPrivate": false
+        }
+      ]
+    },
+    {
+      "@type": "WorkflowCollection",
+      "name": "Sample - SentinelOne v2 Ingestion - 1.0.3",
+      "description": "Data ingestion playbooks for SentinelOne v2. Generated by fsr_playbooks.ingestion_template; clone before customising.",
+      "visible": true,
+      "image": null,
+      "uuid": "59e0ef4c-ea00-5d5c-b695-e93bbf0b103b",
+      "recordTags": [
+        "sentinelone-v2",
+        "dataingestion"
+      ],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": ">> SentinelOne v2 > Init Macros",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [
+            "sentinelone-v2",
+            "dataingestion"
+          ],
+          "description": "Creates the SentinelOne v2 last-pull-time macro if it does not already exist. Called by Fetch during the wizard's environment-setup pass, and by Fetch whenever the macro is missing.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "SentinelOnev2MacroName",
+            "SentinelOnev2MacroValue",
+            "overrideIfNoMatch"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/59e0ef4c-ea00-5d5c-b695-e93bbf0b103b",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/98597b23-43d4-5c27-8e69-0029020d1063",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "step_variables": {
+                  "input": {
+                    "params": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+              "group": null,
+              "uuid": "98597b23-43d4-5c27-8e69-0029020d1063"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Macros",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "config": "",
+                "params": {
+                  "iri": "/api/wf/api/dynamic-variable/?format=json&name={{vars.input.params.SentinelOnev2MacroName}}",
+                  "body": "",
+                  "method": "GET"
+                },
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "3053e145-71cd-5efc-8fa1-2476b7afa6f5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Macro Exists",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Not Exist",
+                    "condition": "{{ vars.steps.Get_Macros.data['hydra:totalItems'] == 0 }}",
+                    "step_iri": "/api/3/workflow_steps/c69d1b24-22e0-5052-ae0b-9730fef20427",
+                    "step_name": "Create Macro"
+                  },
+                  {
+                    "option": "Exist",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/ae25088e-76e2-566e-bc18-28b569ae3335",
+                    "step_name": "Fetch Macro Current Value"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "83b8e1f8-162d-5caa-976d-4d5e9b1dee0c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Macro",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "config": "",
+                "params": {
+                  "iri": "/api/wf/api/dynamic-variable/?format=json",
+                  "body": "{ 'name': '{{vars.input.params.SentinelOnev2MacroName}}', 'value': '{{vars.input.params.SentinelOnev2MacroValue}}' }",
+                  "method": "POST"
+                },
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c69d1b24-22e0-5052-ae0b-9730fef20427"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Fetch Macro Current Value",
+              "description": null,
+              "arguments": {
+                "macroExistingRecord": "{{vars.steps.Get_Macros.data['hydra:member'][0]}}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "ae25088e-76e2-566e-bc18-28b569ae3335"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Update Macro If Required",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "config": "",
+                "when": "{{ (vars.input.params.overrideIfNoMatch == true) and (vars.macroExistingRecord.value != vars.input.params.SentinelOnev2MacroValue) }}",
+                "params": {
+                  "iri": "/api/wf/api/dynamic-variable/{{ vars.macroExistingRecord.id }}/",
+                  "body": "{ 'name': '{{vars.input.params.SentinelOnev2MacroName}}', 'value': '{{vars.input.params.SentinelOnev2MacroValue}}' }",
+                  "method": "PUT"
+                },
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "a55159af-9245-54d9-92e6-c135674afbed"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get Macros",
+              "targetStep": "/api/3/workflow_steps/3053e145-71cd-5efc-8fa1-2476b7afa6f5",
+              "sourceStep": "/api/3/workflow_steps/98597b23-43d4-5c27-8e69-0029020d1063",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "834edd3a-a825-584d-9482-69ecad870543"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Macros -> Macro Exists",
+              "targetStep": "/api/3/workflow_steps/83b8e1f8-162d-5caa-976d-4d5e9b1dee0c",
+              "sourceStep": "/api/3/workflow_steps/3053e145-71cd-5efc-8fa1-2476b7afa6f5",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "76efbbd1-2977-56a1-b268-723f9df75bf9"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Macro Exists -> Create Macro",
+              "targetStep": "/api/3/workflow_steps/c69d1b24-22e0-5052-ae0b-9730fef20427",
+              "sourceStep": "/api/3/workflow_steps/83b8e1f8-162d-5caa-976d-4d5e9b1dee0c",
+              "label": "Not Exist",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "bd3ca0ad-f3f8-5e15-a7a0-37396663cc62"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Macro Exists -> Fetch Macro Current Value",
+              "targetStep": "/api/3/workflow_steps/ae25088e-76e2-566e-bc18-28b569ae3335",
+              "sourceStep": "/api/3/workflow_steps/83b8e1f8-162d-5caa-976d-4d5e9b1dee0c",
+              "label": "Exist",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fd8a1504-a8bb-5390-8954-e96edc75de07"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Fetch Macro Current Value -> Update Macro If Required",
+              "targetStep": "/api/3/workflow_steps/a55159af-9245-54d9-92e6-c135674afbed",
+              "sourceStep": "/api/3/workflow_steps/ae25088e-76e2-566e-bc18-28b569ae3335",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "bd64dd04-133f-538d-a0eb-050b05efe567"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "c420bb89-9ece-528b-a4b9-5c4bfb80d67e",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "> SentinelOne v2 > Fetch",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [
+            "sentinelone-v2",
+            "fetch",
+            "dataingestion"
+          ],
+          "description": "Reads the last-pull-time watermark and fetches SentinelOne v2 records since then, through the sentinelone-v2 fetch_threats operation.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/59e0ef4c-ea00-5d5c-b695-e93bbf0b103b",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/bac05c10-341d-52ee-943d-76d3e497c28c",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "step_variables": {
+                  "input": {
+                    "params": []
+                  },
+                  "_configuration_schema": "[{\"title\": \"Initial Backfill (Days)\", \"required\": true, \"editable\": true, \"visible\": true, \"type\": \"text\", \"name\": \"backfill_days\", \"value\": \"7\", \"tooltip\": \"How many days back the first run reads, before a last-pull-time watermark exists. Later runs read from the watermark.\"}, {\"title\": \"Maximum Records Per Run\", \"required\": false, \"editable\": true, \"visible\": true, \"type\": \"text\", \"name\": \"max_items\", \"value\": \"10000\", \"tooltip\": \"Safety cap. A window that reaches it FAILS the run instead of silently skipping records; raise it or shorten the schedule rather than let it bind.\"}]"
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+              "group": null,
+              "uuid": "bac05c10-341d-52ee-943d-76d3e497c28c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Configuration",
+              "description": null,
+              "arguments": {
+                "backfill_days": "7",
+                "max_items": "10000",
+                "SentinelOnev2MacroName": "SentinelOnev2LastPullTime_{{vars['audit_info']['cyops_playbook_iri'].split('/')[-1].replace('-','_')}}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "daf4becf-8ab9-5eb4-9e4a-849c50743ab8"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Macro Value",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "config": "",
+                "params": {
+                  "iri": "/api/wf/api/dynamic-variable/?format=json&name={{vars.SentinelOnev2MacroName}}",
+                  "body": "",
+                  "method": "GET"
+                },
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "380976d6-b746-5b41-9602-127e449007a7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Environment Setup",
+              "description": null,
+              "arguments": {
+                "when": "{{ vars.request.env_setup or not vars.steps.Get_Macro_Value.data[\"hydra:member\"] }}",
+                "apply_async": false,
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "arguments": {
+                  "SentinelOnev2MacroName": "{{vars.SentinelOnev2MacroName}}",
+                  "SentinelOnev2MacroValue": "0",
+                  "overrideIfNoMatch": "false"
+                },
+                "workflowReference": "/api/3/workflows/c420bb89-9ece-528b-a4b9-5c4bfb80d67e"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "1723825c-b121-5e79-a0e7-f37421c1c772"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Set Time Configuration",
+              "description": null,
+              "arguments": {
+                "curr_timestamp": "{{ arrow.utcnow().shift(seconds=-60).format('YYYY-MM-DDTHH:mm:ss[Z]') }}",
+                "last_pull_time": "{% if vars.request.env_setup or not vars.steps.Get_Macro_Value.data['hydra:member'] or vars.steps.Get_Macro_Value.data['hydra:member'][0].value == '0' %}{% else %}{{ vars.steps.Get_Macro_Value.data['hydra:member'][0].value }}{% endif %}",
+                "window_from": "{% if vars.request.env_setup or not vars.steps.Get_Macro_Value.data['hydra:member'] or vars.steps.Get_Macro_Value.data['hydra:member'][0].value == '0' %}{{ arrow.utcnow().shift(days=-(vars.backfill_days|int)).format('YYYY-MM-DDTHH:mm:ss[Z]') }}{% else %}{{ vars.steps.Get_Macro_Value.data['hydra:member'][0].value }}{% endif %}"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "9746c198-4655-5b1f-bed8-877e3d7abfe3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Fetch",
+              "description": null,
+              "arguments": {
+                "connector": "sentinelone-v2",
+                "operation": "fetch_threats",
+                "config": "",
+                "params": {
+                  "updatedAt__gt": "{{ vars.window_from }}",
+                  "max_records": "{{ vars.max_items }}"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": \"1000000000000000001\",\n        \"agentDetectionInfo\": {\n          \"agentIpV4\": \"192.0.2.10\",\n          \"agentLastLoggedInUserName\": \"example.user\",\n          \"siteName\": \"Default site\"\n        },\n        \"agentRealtimeInfo\": {\n          \"agentId\": \"2000000000000000001\",\n          \"agentComputerName\": \"EXAMPLE-PC\",\n          \"agentOsType\": \"windows\",\n          \"agentNetworkStatus\": \"connected\"\n        },\n        \"threatInfo\": {\n          \"threatName\": \"example.exe\",\n          \"classification\": \"Malware\",\n          \"confidenceLevel\": \"malicious\",\n          \"analystVerdict\": \"undefined\",\n          \"incidentStatus\": \"unresolved\",\n          \"mitigationStatus\": \"not_mitigated\",\n          \"filePath\": \"/example/example.exe\",\n          \"sha1\": \"da39a3ee5e6b4b0d3255bfef95601890afd80709\",\n          \"processUser\": \"example.user\",\n          \"createdAt\": \"2026-01-01T00:00:00Z\",\n          \"updatedAt\": \"2026-01-01T00:00:00Z\"\n        }\n      }\n    ]\n  }\n}\n",
+                "version": "1.0.3",
+                "name": "SentinelOne v2"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "275b5442-ecb8-5056-9f59-5acaa97b3d6f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Within Cap",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Over Cap",
+                    "condition": "{{ (vars.steps.Fetch.data['data'] | default([]) | length) >= (vars.max_items | int) }}",
+                    "step_iri": "/api/3/workflow_steps/4d0f4051-5f8b-5b21-bc18-956c50d8b5db",
+                    "step_name": "Window Over Cap"
+                  },
+                  {
+                    "option": "Within Cap",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/5e7a3b0e-8b48-529b-91db-8fa2d8ffbc13",
+                    "step_name": "Save Result"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "91ce785b-b51f-5b51-a0fd-3239199db5c3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Window Over Cap",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "raise_exception",
+                "config": "",
+                "mock_result": "{\"error\": \"window over Maximum Records Per Run\"}\n",
+                "params": {
+                  "msg": "{{ (vars.steps.Fetch.data['data'] | default([]) | length) }} SentinelOne v2 records in the window from {{vars.window_from}} reach Maximum Records Per Run ({{vars.max_items}}); the watermark was not advanced. Raise the cap or shorten the schedule."
+                },
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "Utils: Raise Exception",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "4d0f4051-5f8b-5b21-bc18-956c50d8b5db"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Save Result",
+              "description": null,
+              "arguments": {
+                "data": "{{ vars.steps.Fetch.data['data'] | default([]) }}",
+                "current_time": "{{vars.curr_timestamp}}",
+                "SentinelOnev2MacroName": "{{vars.SentinelOnev2MacroName}}"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "5e7a3b0e-8b48-529b-91db-8fa2d8ffbc13"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Configuration",
+              "targetStep": "/api/3/workflow_steps/daf4becf-8ab9-5eb4-9e4a-849c50743ab8",
+              "sourceStep": "/api/3/workflow_steps/bac05c10-341d-52ee-943d-76d3e497c28c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f78b66bf-f3fd-56e1-8562-062077f2bcbe"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Configuration -> Get Macro Value",
+              "targetStep": "/api/3/workflow_steps/380976d6-b746-5b41-9602-127e449007a7",
+              "sourceStep": "/api/3/workflow_steps/daf4becf-8ab9-5eb4-9e4a-849c50743ab8",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8bd40d09-3211-58f5-9c8c-811d39e88276"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Macro Value -> Environment Setup",
+              "targetStep": "/api/3/workflow_steps/1723825c-b121-5e79-a0e7-f37421c1c772",
+              "sourceStep": "/api/3/workflow_steps/380976d6-b746-5b41-9602-127e449007a7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "31914346-b044-53f2-9541-22bad8cbf1cb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Environment Setup -> Set Time Configuration",
+              "targetStep": "/api/3/workflow_steps/9746c198-4655-5b1f-bed8-877e3d7abfe3",
+              "sourceStep": "/api/3/workflow_steps/1723825c-b121-5e79-a0e7-f37421c1c772",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9f3493c0-51e7-53d2-ba0f-4c53fd9a2b93"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Set Time Configuration -> Fetch",
+              "targetStep": "/api/3/workflow_steps/275b5442-ecb8-5056-9f59-5acaa97b3d6f",
+              "sourceStep": "/api/3/workflow_steps/9746c198-4655-5b1f-bed8-877e3d7abfe3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b550bf22-a04c-58e0-b24f-c9189a95bd3a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Fetch -> Within Cap",
+              "targetStep": "/api/3/workflow_steps/91ce785b-b51f-5b51-a0fd-3239199db5c3",
+              "sourceStep": "/api/3/workflow_steps/275b5442-ecb8-5056-9f59-5acaa97b3d6f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "67118085-0621-540d-a3bf-4dcca1ad454a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Within Cap -> Window Over Cap",
+              "targetStep": "/api/3/workflow_steps/4d0f4051-5f8b-5b21-bc18-956c50d8b5db",
+              "sourceStep": "/api/3/workflow_steps/91ce785b-b51f-5b51-a0fd-3239199db5c3",
+              "label": "Over Cap",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e316fad1-c725-5f40-b398-4a74285ed2ad"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Within Cap -> Save Result",
+              "targetStep": "/api/3/workflow_steps/5e7a3b0e-8b48-529b-91db-8fa2d8ffbc13",
+              "sourceStep": "/api/3/workflow_steps/91ce785b-b51f-5b51-a0fd-3239199db5c3",
+              "label": "Within Cap",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5ab3c7ab-9669-57aa-bd95-b9f5fb589a22"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Configuration",
+              "description": "Wizard-editable defaults; the schema field names map 1:1 onto these keys (the wizard writes the analyst's values here). The macro name is scoped to this playbook's UUID so two ingestion configurations never share a watermark.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "250",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "739da806-f1bc-5202-904c-b5697805cbf6",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Environment Setup",
+              "description": "Runs on the wizard's env_setup pass AND whenever the macro is missing: Update Last Pull Time does not create it, so a missing macro would re-read the backfill forever. Primed to '0', read as a cold start.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "510",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "768c6427-31bb-58d8-864e-e8cbed2babfa",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Set Time Configuration",
+              "description": "The window end is 60s behind the clock and written back only after Create Record succeeds. A cold start (macro missing or '0') reads now minus the backfill instead of the watermark.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "668",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "e33738e1-04e3-55e8-8e3c-be97226ea97c",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Fetch",
+              "description": "Reads all pages. The window is on the time of the last change, so a threat that changed comes back and its alert is updated, never doubled.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "826",
+              "left": "880",
+              "height": "116",
+              "width": "440",
+              "uuid": "df380454-c641-51f8-82ce-bc14633221bb",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Within Cap",
+              "description": "A window over Maximum Records Per Run fails the run rather than advance the watermark past records it never read (FortiEDR v2's count-verified window). Without paging, reaching the cap means the API's limit may have cut the window short, so reaching it fails too.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "962",
+              "left": "880",
+              "height": "160",
+              "width": "440",
+              "uuid": "19037b0e-b299-551a-91bf-44743f657b6e",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Save Result",
+              "description": "The Fetch -> Ingest contract; Ingest reads these off its workflow_reference step.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1142",
+              "left": "880",
+              "height": "94",
+              "width": "440",
+              "uuid": "f8aba88d-735c-5dcf-81e7-7f4371296cdc",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "76eff580-3dcd-5e6e-8a6b-d003c7043e0a",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "SentinelOne v2 > Ingest",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [
+            "sentinelone-v2",
+            "ingest",
+            "dataingestion",
+            "create"
+          ],
+          "description": "Orchestrator: calls Fetch, then either returns a sample record for the wizard's Data Mapping preview (env_setup) or upserts one alerts record per item and advances the last-pull-time watermark.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1767225600,
+          "collection": "/api/3/workflow_collections/59e0ef4c-ea00-5d5c-b695-e93bbf0b103b",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/87f7a2cf-43ee-528e-9f27-5680e3235b0e",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "SentinelOne v2 > Ingest",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "678ec865-6949-54b1-b1e7-c673e98cfe95",
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "87f7a2cf-43ee-528e-9f27-5680e3235b0e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Fetch Records",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "workflowReference": "/api/3/workflows/76eff580-3dcd-5e6e-8a6b-d003c7043e0a"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "49aaddfc-73bd-5a05-9c60-8c49dd9591b7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mapping Preview",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Mapping Preview",
+                    "condition": "{{ vars.request.env_setup | default(false) | bool }}",
+                    "step_iri": "/api/3/workflow_steps/0e92cee8-85c7-52ed-b554-48d4f44f2044",
+                    "step_name": "Return Sample"
+                  },
+                  {
+                    "option": "Ingest",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/ed7623f3-58a0-557f-b8d8-e9931d4736c2",
+                    "step_name": "Configuration"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "f7cb1c95-61e6-5ddf-bcda-fc8c01abb620"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Return Sample",
+              "description": null,
+              "arguments": {
+                "sample": "{% if vars.steps.Fetch_Records.data | default([]) | length > 0 %}{{ vars.steps.Fetch_Records.data[0] }}{% else %}{{ {\"id\": \"1000000000000000001\", \"agentDetectionInfo\": {\"agentIpV4\": \"192.0.2.10\", \"agentLastLoggedInUserName\": \"example.user\", \"siteName\": \"Default site\"}, \"agentRealtimeInfo\": {\"agentId\": \"2000000000000000001\", \"agentComputerName\": \"EXAMPLE-PC\", \"agentOsType\": \"windows\", \"agentNetworkStatus\": \"connected\"}, \"threatInfo\": {\"threatName\": \"example.exe\", \"classification\": \"Malware\", \"confidenceLevel\": \"malicious\", \"analystVerdict\": \"undefined\", \"incidentStatus\": \"unresolved\", \"mitigationStatus\": \"not_mitigated\", \"filePath\": \"/example/example.exe\", \"sha1\": \"da39a3ee5e6b4b0d3255bfef95601890afd80709\", \"processUser\": \"example.user\", \"createdAt\": \"2026-01-01T00:00:00Z\", \"updatedAt\": \"2026-01-01T00:00:00Z\"}} }}{% endif %}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "0e92cee8-85c7-52ed-b554-48d4f44f2044"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Configuration",
+              "description": null,
+              "arguments": {
+                "incident_source_data": "{{ vars.steps.Fetch_Records.data }}",
+                "SentinelOnev2MacroName": "{{ vars.steps.Fetch_Records.SentinelOnev2MacroName }}",
+                "severity_map": "{'malicious': {{ 'Severity' | picklist('High') }}, 'suspicious': {{ 'Severity' | picklist('Medium') }}}",
+                "type_map": "{'malware': {{ 'AlertType' | picklist('Malware') }}, 'ransomware': {{ 'AlertType' | picklist('Malware') }}, 'trojan': {{ 'AlertType' | picklist('Malware') }}}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "ed7623f3-58a0-557f-b8d8-e9931d4736c2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Record",
+              "description": null,
+              "arguments": {
+                "operation": "Overwrite",
+                "resource": {
+                  "name": "{{ (((vars.item.threatInfo | default({}, true))['threatName'] | default('Threat', true)) ~ ' on ' ~ ((vars.item.agentRealtimeInfo | default({}, true))['agentComputerName'] | default('unknown computer', true))) | truncate(250) }}",
+                  "source": "SentinelOne v2",
+                  "sourceId": "s1-{{ vars.item.id | string }}",
+                  "severity": "{{ (((vars.item.threatInfo | default({}, true))['confidenceLevel']) | default('') | string | lower | resolveRange(vars.severity_map)) or ('Severity' | picklist('Medium')) }}",
+                  "description": "SentinelOne found {{ (vars.item.threatInfo | default({}, true))['threatName'] | default('unknown', true) | e }} on {{ (vars.item.agentRealtimeInfo | default({}, true))['agentComputerName'] | default('unknown', true) | e }}.<br>File: {{ (vars.item.threatInfo | default({}, true))['filePath'] | default('unknown', true) | e }}<br>SHA1: {{ (vars.item.threatInfo | default({}, true))['sha1'] | default('unknown', true) | e }}<br>User: {{ (vars.item.threatInfo | default({}, true))['processUser'] | default('unknown', true) | e }}<br>Mitigation: {{ (vars.item.threatInfo | default({}, true))['mitigationStatus'] | default('unknown', true) | e }}<br>Status in SentinelOne: {{ (vars.item.threatInfo | default({}, true))['incidentStatus'] | default('unknown', true) | e }}<br>Analyst verdict: {{ (vars.item.threatInfo | default({}, true))['analystVerdict'] | default('unknown', true) | e }}",
+                  "sourcedata": "{{ vars.item | toJSON }}",
+                  "type": "{{ (((vars.item.threatInfo | default({}, true))['classification']) | default('') | string | lower | resolveRange(vars.type_map)) or ('AlertType' | picklist('Other / Unknown')) }}",
+                  "state": "{{ \"AlertState\" | picklist(\"New\") }}",
+                  "status": "{{ \"AlertStatus\" | picklist(\"Open\") }}",
+                  "__replace": "true",
+                  "__fieldsToUpdate": "{{ ['name', 'source', 'sourceId', 'severity', 'description', 'sourcedata', 'type'] }}"
+                },
+                "collection": "/api/3/upsert/alerts",
+                "for_each": {
+                  "item": "{{ vars.incident_source_data }}",
+                  "condition": "",
+                  "__bulk": true,
+                  "batch_size": 100
+                }
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "54264535-6123-57b1-9ee0-586391b7bb9d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Update Last Pull Time",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "updatemacro",
+                "config": "",
+                "operationTitle": "FSR: Update Global Variables",
+                "params": {
+                  "macro": "{{vars.SentinelOnev2MacroName}}",
+                  "value": "{{vars.steps.Fetch_Records.current_time}}"
+                },
+                "version": "3.7.2",
+                "name": "Utilities",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "89d8cc3c-0ba7-58ce-9374-68b86fe7770d"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Fetch Records",
+              "targetStep": "/api/3/workflow_steps/49aaddfc-73bd-5a05-9c60-8c49dd9591b7",
+              "sourceStep": "/api/3/workflow_steps/87f7a2cf-43ee-528e-9f27-5680e3235b0e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7750e299-28b6-5528-acdd-dc0a94ef2515"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Fetch Records -> Mapping Preview",
+              "targetStep": "/api/3/workflow_steps/f7cb1c95-61e6-5ddf-bcda-fc8c01abb620",
+              "sourceStep": "/api/3/workflow_steps/49aaddfc-73bd-5a05-9c60-8c49dd9591b7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8af8ba6e-2c01-5e10-8c40-bf38a8cafb40"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mapping Preview -> Return Sample",
+              "targetStep": "/api/3/workflow_steps/0e92cee8-85c7-52ed-b554-48d4f44f2044",
+              "sourceStep": "/api/3/workflow_steps/f7cb1c95-61e6-5ddf-bcda-fc8c01abb620",
+              "label": "Mapping Preview",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "206324d8-6184-506c-9145-0bd1f1e49689"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mapping Preview -> Configuration",
+              "targetStep": "/api/3/workflow_steps/ed7623f3-58a0-557f-b8d8-e9931d4736c2",
+              "sourceStep": "/api/3/workflow_steps/f7cb1c95-61e6-5ddf-bcda-fc8c01abb620",
+              "label": "Ingest",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e3bb7195-488c-5169-9d5d-c7cb3a542798"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Configuration -> Create Record",
+              "targetStep": "/api/3/workflow_steps/54264535-6123-57b1-9ee0-586391b7bb9d",
+              "sourceStep": "/api/3/workflow_steps/ed7623f3-58a0-557f-b8d8-e9931d4736c2",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "3f193f3d-3751-5459-8643-7098ccb09967"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Record -> Update Last Pull Time",
+              "targetStep": "/api/3/workflow_steps/89d8cc3c-0ba7-58ce-9374-68b86fe7770d",
+              "sourceStep": "/api/3/workflow_steps/54264535-6123-57b1-9ee0-586391b7bb9d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ec7433fb-9b2a-507e-abb3-b8529bd6f67c"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Mapping Preview",
+              "description": "The wizard runs Ingest with vars.request.env_setup == true while the analyst maps fields; return a sample and write nothing.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "380",
+              "left": "880",
+              "height": "116",
+              "width": "440",
+              "uuid": "17ef43de-8eab-51c4-9424-3fae572c2cc9",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Configuration",
+              "description": "The window's records, the macro holding its watermark, and the vendor -> picklist mappings Create Record reads with resolveRange (the shipped M365 Defender / Elasticsearch shape). Edit the mappings here.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "516",
+              "left": "880",
+              "height": "138",
+              "width": "440",
+              "uuid": "21f3e42b-2b58-52d2-8395-a80eadc54312",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Create Record",
+              "description": "Named exactly 'Create Record': the wizard shows the Data Mapping page only for a step of that name. Upsert keyed on sourceId so a re-read window updates rather than duplicates. __fieldsToUpdate leaves the create-only fields (state/status) alone on an update, so a re-read never resets triage.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "674",
+              "left": "880",
+              "height": "182",
+              "width": "440",
+              "uuid": "6cc1dd3b-3885-5638-9463-6d81cd80f943",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Update Last Pull Time",
+              "description": "Advance the watermark LAST, only after the records are written.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "876",
+              "left": "880",
+              "height": "94",
+              "width": "440",
+              "uuid": "db21094b-2762-5812-ae10-e3e5e820c449",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "a75c999c-96b9-5ca8-9633-4fcd74437c9c",
+          "owners": [],
+          "isPrivate": false
+        }
+      ]
+    }
+  ]
+}

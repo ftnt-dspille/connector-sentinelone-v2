@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+docubot/labconfig.local.yaml
+.docubot/
+docubot/
+content/
+.env*
+.DS_Store
+*.pyc
